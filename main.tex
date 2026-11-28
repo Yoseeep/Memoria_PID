@@ -205,9 +205,77 @@ Una opción muy práctica y recomendable es la de usar la librería \textbf{Open
 
 Siempre se debe redactar un fichero {\bf Leeme explicando todo lo necesario para poder ejecutar y usar la implementación} en cualquier ordenador (o al menos con el mismo sistema operativo).
 
+\subsection{Generación de piezas de puzle: cuadrados, rectángulos, distintos tamaños y rotación}
+Para esta etapa del proyecto se desarrollaron scripts en \textbf{Python} utilizando la librería \textbf{OpenCV} (\texttt{cv2}) para cortar una imagen original en distintos tipos de piezas de puzle, empleando también módulos estándar como \texttt{os}, \texttt{random}, \texttt{shutil} y \texttt{json} dentro del entorno de Conda y gestionando el código en su propio repositorio de Git con su archivo \texttt{README.md}.
 
+El diseño se articula en cuatro variantes para abordar distintos niveles de complejidad al cortar la imagen, siguiendo este orden:
+
+\begin{enumerate}
+  \item \textbf{Cortes cuadrados en cuadrícula:} se busca que todas las piezas sean cuadrados del mismo tamaño. Primero se calcula el lado máximo posible por filas y columnas mediante división entera y se selecciona el menor valor con \texttt{min()} para que cada cuadrado encaje sin rebasar la imagen. Luego se calcula el área útil y se recorta el sobrante de forma centrada (dividiendo el excedente entre dos en cada eje) para evitar añadir bordes artificiales, recorriendo finalmente las filas y columnas para guardar cada pieza.
+  \item \textbf{Cortes rectangulares en cuadrícula:} en este modo cada pieza conserva su propio ancho y alto, calculados mediante división entera según el número de filas y columnas. Se recorta la imagen hasta el tamaño exacto que abarca la cuadrícula para eliminar los sobrantes en los bordes y se guarda cada rectángulo recorriendo las filas y columnas.
+  \item \textbf{Partición rectangular recursiva (distintos tamaños):} para prescindir de una cuadrícula fija y obtener piezas de dimensiones variadas, se implementó una función recursiva que toma un rectángulo, lo divide en dos y se aplica de forma reiterada sobre cada mitad. Con el fin de evitar piezas diminutas, bloques de gran tamaño sin segmentar o franjas muy delgadas, se definieron límites de tamaño (\texttt{TAM\_MIN} y \texttt{TAM\_MAX}) a partir del lado menor de la imagen, un rango para ubicar el corte (\texttt{CORTE\_MIN} y \texttt{CORTE\_MAX}), prioridad para dividir el lado más largo cuando supera en $1,25$ veces al otro y una parada aleatoria (\texttt{PROB\_PARAR}) tras el primer corte cuando el bloque ya no resulta grande. En cada ejecución se limpia la carpeta de salida, se almacenan las piezas recortadas y se traza una vista previa de los cortes sobre la imagen original.
+  \item \textbf{Rotación aleatoria y registro en JSON:} sobre las piezas obtenidas mediante partición recursiva se incorporó la rotación selectiva para incrementar la dificultad del puzle. Con una probabilidad \texttt{PROB\_GIRAR}, cada pieza puede rotarse $90^\circ$, $180^\circ$ o $270^\circ$ en sentido horario mediante \texttt{cv2.rotate} (o permanecer en $0^\circ$), considerando que al girar $90^\circ$ o $270^\circ$ se intercambian el ancho y el alto. Además, se genera un archivo \texttt{rotaciones.json} con el nombre de cada pieza, su ángulo, su origen y sus dimensiones originales y finales.
+\end{enumerate}
 
 \section{Experimentación}
+\subsection{Pruebas de cuadrados, rectángulos, distintos tamaños y rotación}
+Se ejecutaron pruebas de los distintos modos de corte en ese mismo orden empleando \texttt{leon.png} para los recortes cuadrados, rectangulares y con rotación, y para la partición rectangular de distintos tamaños, verificando visualmente los resultados y el registro generado:
+
+\begin{enumerate}
+  \item \textbf{Cuadrados ($4 \times 4$):} las piezas resultan cuadradas e iguales entre sí, y el recorte centrado mantiene la imagen bien encuadrada sin rellenos adicionales (Figura~\ref{fig:exp_cuadradas}).
+  \item \textbf{Rectángulos ($3 \times 3$):} las piezas se ajustan mejor a las proporciones de la imagen al contar con ancho y alto propios tras descartar los bordes sobrantes (Figura~\ref{fig:exp_rectangulares}).
+  \item \textbf{Rectángulos de distintos tamaños:} con \texttt{PROP\_MIN = 0.15}, \texttt{PISO\_MIN = 60}, \texttt{PROP\_MAX = 0.35}, \texttt{CORTE\_MIN = 0.3}, \texttt{CORTE\_MAX = 0.7} y \texttt{PROB\_PARAR = 0.10} se obtienen piezas de tamaños variados sin cortes pegados a los bordes ni regiones extremas (Figuras~\ref{fig:exp_vista_previa} y~\ref{fig:exp_rect_aleatorias}).
+  \item \textbf{Rotación:} con \texttt{PROB\_GIRAR = 0.40} se generan piezas rotadas y sin rotar, quedando registrado en \texttt{rotaciones.json} el ángulo de cada una junto con sus medidas (Figuras~\ref{fig:exp_rotadas} y~\ref{fig:exp_json}).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\linewidth]{figuras/piezas_cuadradas.png}
+  \caption{Piezas cuadradas de tamaño uniforme tras el recorte centrado.}
+  \label{fig:exp_cuadradas}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\linewidth]{figuras/piezas_rectangulares.png}
+  \caption{Piezas rectangulares en cuadrícula $3 \times 3$.}
+  \label{fig:exp_rectangulares}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\linewidth]{figuras/vista_previa_piezas.png}
+  \caption{Vista previa de los cortes de partición recursiva sobre la imagen original.}
+  \label{fig:exp_vista_previa}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\linewidth]{figuras/piezas_rectangulares_aleatorias.png}
+  \caption{Piezas rectangulares de distintos tamaños generadas por recursión.}
+  \label{fig:exp_rect_aleatorias}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\linewidth]{figuras/piezas_aleatorias_rotadas.png}
+  \caption{Piezas de distintos tamaños con rotación aleatoria aplicada.}
+  \label{fig:exp_rotadas}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\linewidth]{figuras/json_piezas_rotadas.png}
+  \caption{Registro de giros y dimensiones guardado en \texttt{rotaciones.json}.}
+  \label{fig:exp_json}
+\end{figure}
+
+\FloatBarrier
+
+Como conclusión de estas pruebas, las cuadrículas fijas resultan sencillas y ordenadas, pero producen piezas uniformes; la partición recursiva con parámetros de control aporta mayor variedad conservando tamaños manejables, y la rotación con \texttt{rotaciones.json} incrementa la dificultad sin perder la trazabilidad de cada pieza.
+
+\clearpage
+
 \subsection{Espacios de color, normalización y ratios discriminativos}
 \label{expEspaciosColor}
 En primer lugar, evaluamos empíricamente sobre el puzzle de Lisboa de 150 piezas la capacidad del sistema bajo cuatro modalidades de preprocesamiento en el espacio LAB:
