@@ -12,9 +12,12 @@
 \usepackage{amsmath,amsthm,amssymb} % Añade herramientas y comandos avanzados para escribir fórmulas y ecuaciones matemáticas complejas.
 \usepackage{bm} % Escribir texto matemático en negrita
 \usepackage{graphicx} % Permite insertar y manipular imágenes en el documento.
+\usepackage{float} % Permite usar la opción [H] para fijar figuras en su posición exacta.
 % \usepackage[colorinlistoftodos]{todonotes} % Facilita añadir notas o tareas pendientes ("TODOs") en los márgenes del documento mientras trabajas.
 \usepackage[colorlinks=true, allcolors=blue]{hyperref} % Convierte las referencias, citas y el índice en enlaces clicables, y permite añadir enlaces a páginas web externas.
 \usepackage{booktabs} % 
+
+
 
 %% Definición del entorno para proposiciones
 \theoremstyle{plain} % Estilo por defecto: título en negrita, cuerpo en cursiva
@@ -28,19 +31,27 @@
 \usepackage[backend=biber, style=numeric]{biblatex} % Permite gestionar la bibliografía y las citas de manera avanzada, con soporte para diferentes estilos de citación. El backend "biber" se encarga de procesar la bibliografía.
 \addbibresource{referencias.bib} 
 
-\title{Un resolvedor codicioso totalmente automatizado para rompecabezas de piezas rectangulares irregulares y rotadas}
+\title{Un resolvedor codicioso totalmente automatizado para rompecabezas de piezas cuadradas y rectangulares de tamaño variable}
 \author{José Manuel García Vergara, Jiahao Li, Fernanda Canales Martínez}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent Este trabajo presenta el estudio, diseño, implementación y experimentación de un sistema totalmente automatizado para la resolución de rompecabezas digitales
-(\textit{jigsaw puzzle solver}), tomando como fundamento teórico el modelo codicioso iterativo propuesto por Pomeranz, Sheffer y Truyen (CVPR 2011).
----TODO---
+\noindent Este trabajo presenta el estudio, diseño, implementación propia y experimentación de un sistema totalmente automatizado para la 
+resolución de rompecabezas digitales sin pistas previas ni conocimiento de la imagen original, tomando como fundamento teórico el modelo codicioso iterativo 
+propuesto por Pomeranz, Shemesh y Ben-Shahar (CVPR 2011). 
+Tras auditar una implementación pública existente y detectar graves desviaciones respecto al modelo teórico, el equipo desarrolló desde cero una arquitectura modular 
+organizada en tres ejes. En primer lugar, se construyó un paquete de generación sintética de puzles con cuatro variantes: cuadrícula cuadrada 
+uniforme, cuadrícula rectangular uniforme, partición rectangular recursiva guillotina y partición rectangular no-guillotina en molinillo, incorporando 
+además soporte opcional de rotación discreta ($90^\circ, 180^\circ, 270^\circ$) con registro en JSON. En segundo lugar, se implementó fielmente el 
+resolvedor base sin dimensiones prefijadas para piezas cuadradas (\textit{Placer}, \textit{Segmenter}, \textit{Shifter}, complementado con arranque múltiple guiado por grado 
+de \textit{Best Buddies}) y se ejecutó un amplio banco experimental sobre espacios de color CIE LAB, invarianza ante escalado uniforme, preprocesado de contraste, variantes de normalización por cuartil 
+y exponente $q$, arquitecturas híbridas competitivas y penalización logarítmica acotada frente a discontinuidades localizadas. En tercer lugar, se 
+extendió el método para reconstruir puzles de piezas rectangulares heterogéneas (guillotina y no-guillotina) mediante disimilitud normalizada por 
+longitud, búsqueda por ventana deslizante, detección de \textit{Best Buddies} 1-a-$N$ y colocación por cajas exactas en píxeles, alcanzando 
+reconstrucciones exactas del $100\%$ en los casos de prueba evaluados mediante arranque múltiple.
 
-%% \noindent El resumen debe tener como máximo 250 palabras y ser un único párrafo. El resumen debe describir lo más fielmente posible el trabajo realizado (no el propuesto inicialmente, que podría ser distinto). 
-%% En esta plantilla se presentan las indicaciones para realizar el trabajo de PID, al mismo tiempo que la estructura que debe tener la documentación a presentar. 
 
 \hspace{1cm}
 
@@ -50,47 +61,151 @@ PID, puzzle, solver, algoritmia, procesamiento de imágenes.
 \end{abstract}
 
 
+% =======================================================
 \section{Introducción}
+% =======================================================
 
+El problema de la reconstrucción automática de rompecabezas de imágenes (\textit{jigsaw puzzle solving}) consiste en recomponer
+una imagen completa a partir de un conjunto desordenado de fragmentos planos que no se solapan entre sí, sin disponer de pistas
+sobre su ubicación ni de versiones de baja resolución de la escena original. Aunque suele asociarse a un pasatiempo clásico, desde 
+el punto de vista computacional se trata de un problema NP-completo \cite{demaine2007} de gran relevancia científica y aplicada, con 
+implicaciones directas en la recomposición automatizada de frescos arqueológicos, la recuperación de documentos impresos fragmentados, 
+el ensamblaje de secuencias genómicas, el descifrado de señales acústicas troceadas y la edición de imágenes por parches \cite{articulopomeranz}.
 
----------
+En la literatura basada en apariencia cromática, el trabajo de Cho, Avidan y Freeman \cite{cho2010} supuso un hito al abordar puzles de 
+más de 400 piezas mediante un modelo gráfico probabilístico resuelto con propagación de creencias con bucles (\textit{loopy belief propagation}). 
+Sin embargo, dicho enfoque requería información auxiliar previa (una estimación de baja resolución de la imagen o piezas ancla fijadas manualmente). 
+Frente a esa limitación, Pomeranz, Shemesh y Ben-Shahar \cite{articulopomeranz} demostraron en CVPR 2011 que un esquema voraz (\textit{greedy}) 
+totalmente automatizado —apoyado en normas fraccionarias $(L_p)^q$, extrapolación predictiva de bordes en espacio perceptual CIE LAB y una métrica 
+ciega de autoevaluación denominada \textit{Best Buddies}— supera ampliamente a los métodos probabilísticos anteriores sin utilizar ninguna pista externa.
 
-El trabajo de PID debe ser un trabajo de {\bf 50 horas por persona}, que sirva para profundizar en algunos aspectos del procesamiento de imágenes {\bf no vistos en clase}. Se debe trabajar sobre un tema concreto de procesamiento de imágenes {\bf apoyándose en artículo(s) de investigación} relativamente reciente(s) o en {\bf capítulos de libros científicos}.
+No obstante, el algoritmo original de Pomeranz parte de una restricción geométrica estricta: todas las piezas deben ser cuadrados 
+idénticos de tamaño $K \times K$ dispuestos sobre una cuadrícula regular y con orientación conocida. El objetivo principal de este 
+Trabajo Dirigido para la asignatura \textit{Procesamiento de Imágenes Digitales} (PID) es estudiar de manera didáctica y rigurosa el 
+modelo teórico original, reproducirlo fielmente en Python, profundizar mediante experimentación controlada en sus decisiones de diseño 
+(espacios de color, contraste, métricas de compatibilidad, hibridación y discontinuidades) y extender la formulación matemática y algorítmica 
+para resolver rompecabezas compuestos por piezas rectangulares de tamaños variables, tanto con cortes guillotina como con topologías no-guillotina.
 
-El objetivo de los trabajos dirigidos consiste en explicar algún método o algoritmo de procesamiento de imágenes de una forma {\bf didáctica}, tanto teóricamente como de forma práctica. Es decir, 
+Para alcanzar estos propósitos, el grupo organizó el proyecto en dos líneas de trabajo paralelas y estrechamente acopladas:
 \begin{itemize}
-    \item primero, hay que {\bf estudiar el método teórico}, extrayendo las ideas principales de la documentación utilizada, comprendiendo todos los pasos y explicándolos de forma didáctica. Esto significa, por tanto, que {\bf no} debe hacerse una transcripción exacta de lo que aparece en el artículo de investigación referenciado.
-    \item Segundo, hay que implementar o {\bf poner en práctica} el método, también de forma didáctica, tratando de mostrar pasos intermedios, significado de parámetros, experimentando, etc.
-    \item Finalmente hay que hacer una {\bf presentación didáctica} del método,  explicando cada uno de los pasos requeridos para llegar al resultado final.
-
+    \item \textbf{Rama de generación de piezas y experimentación:} encargada de diseñar los generadores sintéticos con verdad de referencia (\textit{ground truth}) 
+    controlada —progresando desde cuadrículas uniformes hasta particiones recursivas guillotina, particiones no-guillotina en molinillo y soporte de rotaciones 
+    discretas— y de construir los bancos de pruebas experimentales.
+    \item \textbf{Rama de algoritmo de resolución y extensión:} encargada de auditar el estado de las implementaciones públicas disponibles (descartando el 
+    repositorio de referencia \cite{nonin_repo} tras detectar desviaciones críticas respecto al artículo), desarrollar desde cero una implementación fiel del 
+    resolvedor cuadrado y generalizar el motor geométrico y de compatibilidad al caso rectangular de tamaño variable.
 \end{itemize}
 
-Los trabajos se realizarán en grupos de trabajo preferiblemente de {\bf tres} personas.  A partir de la explicación de las instrucciones del trabajo en grupo, las clases indicadas en el {\bf Calendario} se dedicarán a la realización del trabajo y seguimiento, por parte del profesorado, del trabajo del grupo. 
+Cabe señalar de forma transparente un ajuste en el alcance inicial del proyecto: en la propuesta preliminar se contempló incorporar también la resolución 
+automática de piezas rotadas en el \textit{solver}. Debido a la complejidad técnica de la generalización rectangular sin rejilla y a las restricciones de 
+tiempo del calendario académico, la capacidad de rotación discreta ($90^\circ, 180^\circ, 270^\circ$) con trazabilidad completa en JSON quedó íntegramente 
+implementada y verificada en el módulo generador de piezas, mientras que el esfuerzo del resolvedor se concentró en consolidar con garantías la reconstrucción 
+exacta de piezas rectangulares heterogéneas (incluyendo cortes no-guillotina) y en ampliar sustancialmente el estudio experimental del modelo base.
 
-Se recomienda usar alguna herramienta de planificación y gestión de proyectos para hacer una planificación inicial y un seguimiento posterior del desarrollo del trabajo, registrando las tareas realizadas por cada uno (y el tiempo empleado). Téngase en cuenta que las horas de dedicación de \textbf{cada alumno/a} han de ser \textbf{50 horas}. Será obligatorio presentar los tiempos realizados {\bf individualmente en cada sesión de seguimiento.}
+El resto de la memoria se estructura como sigue. La Sección~\ref{sec:teoria} expone el planteamiento teórico, detallando primero el método original de 
+Pomeranz y desarrollando a continuación la extensión rectangular a partir de sus fundamentos comunes. La Sección~\ref{sec:implementacion} describe la 
+arquitectura software, la auditoría del código externo y los módulos implementados sin incluir listados de código fuente. La Sección~\ref{sec:experimentacion} 
+recoge la batería completa de experimentos sobre generación de piezas, representación de color, contraste, matrices de compatibilidad, modelos híbridos, 
+discontinuidades y evaluación del resolvedor extendido. La Sección~\ref{sec:manual} ofrece una guía de uso práctica; la Sección~\ref{sec:ia} declara de manera 
+trazable el uso de herramientas de IA; la Sección~\ref{sec:conclusiones} sintetiza logros, desviaciones y líneas futuras; y las Secciones~\ref{sec:autoevaluacion} 
+y~\ref{sec:tiempos} recogen la autoevaluación y la tabla de tiempos del equipo, seguidas de las referencias y los apéndices matemáticos y algorítmicos.
 
+
+% =======================================================
 \section{Planteamiento teórico}
+\label{sec:teoria}
+% =======================================================
 
-\subsection{Representación del espacio de color y extracción de características}
+\subsection{Formulación del problema}
+
+Sea una imagen digital a color $I$ de dimensiones $W \times H$ píxeles particionada en un conjunto finito de $N$ piezas rectangulares disjuntas 
+$\mathcal{P} = \{x_0, x_1, \dots, x_{N-1}\}$ que cubren exactamente el lienzo sin huecos ni solapamientos. En el caso clásico estudiado por 
+Pomeranz \cite{articulopomeranz}, todas las piezas comparten idénticas dimensiones cuadradas ($W_i = H_i = K$) de modo que la reconstrucción 
+equivale a asignar cada pieza a una celda discreta de la retícula entera $\mathbb{Z}^2$; mientras que el artículo original restringe la colocación 
+a las dimensiones conocidas $(W/K, H/K)$ del tablero, nuestra implementación relaja esa restricción operando sobre coordenadas relativas dinámicas 
+sin asumirlas a priori.
+
+En la extensión abordada en este trabajo se elimina la restricción de tamaño uniforme: cada pieza $x_i \in \mathcal{P}$ posee sus propias dimensiones 
+enteras $(W_i, H_i)$ en píxeles y proviene de una partición rectangular libre, ya sea de tipo \emph{guillotina} (obtenida por cortes rectos sucesivos de 
+lado a lado sobre cada subrectángulo) o de tipo \emph{no-guillotina} (como el patrón en molinillo o \textit{pinwheel}, donde ninguna línea recta atraviesa 
+la imagen completa de extremo a extremo). En ambos escenarios las piezas conservan su orientación original ($0^\circ$) y el resolvedor debe reconstruir su 
+disposición espacial relativa únicamente a partir de la información cromática en sus fronteras.
+
+\subsection{Método original de Pomeranz (piezas cuadradas uniformes)}
+\label{sec:teoria_original}
+
+El modelo propuesto por Pomeranz, Shemesh y Ben-Shahar \cite{articulopomeranz} se divide en una fase preliminar de extracción de compatibilidades y un 
+ciclo codicioso iterativo compuesto por tres módulos: \textit{Placer}, \textit{Segmenter} y \textit{Shifter}.
+
+
+\subsubsection{Representación del espacio de color y extracción de características}
 \label{representaciondelespaciodecoloryextracciondecaracteristicas}
 
 La elección del espacio de color es determinante para modelar la compatibilidad visual entre los píxeles de la imagen. 
-Aunque se capturan comúnmente en el espacio RGB, este carece de uniformidad perceptiva: una distancia euclídea en RGB no se corresponde
-con la diferencia cromática percibida por el sistema visual humano.
+Aunque las imágenes digitales se capturan y almacenan comúnmente en el espacio RGB, este carece de uniformidad perceptiva: una distancia euclídea en RGB
+no se corresponde con la diferencia cromática percibida por el sistema visual humano.
 
 Por esta razón, el sistema realiza una conversión al espacio de color \textit{CIE LAB}, donde el canal \textit{L} codifica la luminancia perceptiva 
 y los canales \textit{A} y \textit{B} representan las dimensiones cromáticas oponentes (verde-rojo y azul-amarillo, respectivamente). Esta descomposición
 desacopla la información de brillo de las variaciones cromáticas, permitiendo que la métrica de compatibilidad opere en una representación perceptual linealizada.
 
-A diferencia del paper de referencia \cite{articulopomeranz}, en este proyecto no se hace uso de un espacio \textit{CIE LAB normalizado} ya que 
-no resulta útil (véase \ref{expEspaciosColor} y \ref{invarianteCompatibilidad}).
+A diferencia de la mención del artículo de referencia \cite{articulopomeranz} sobre el uso de un espacio \textit{CIE LAB normalizado}, en este proyecto 
+se trabaja directamente sobre la reperesentación nativa de 8 bits en coma flotante (unit8 convertida en float64, con $L,A,B \in [0,255]$) ya que 
+reescalar linealmente los canales no altera la compatibildiad final (véase la Sección \ref{expEspaciosColor} y el Apéndice \ref{invarianteCompatibilidad}).
+
+\subsubsection{Métrica de disimilitud de bordes predictiva}
+
+Dado un par de piezas $x_i, x_j$ de tamaño $K \times K \times 3$ y una relación espacial direccional 
+$R \in \{\text{top}, \text{right}, \text{bottom}, \text{left}\}$ con dirección opuesta $R_{\text{op}}$, 
+la aproximación más simple consiste en sumar las diferencias cuadráticas ($L_2$) entre los píxeles colindantes de ambas 
+piezas \cite{cho2010}. Sin embargo, Pomeranz et al.\ mostraron empíricamente que la norma $L_2$ penaliza en exceso saltos grandes 
+pero legítimos que aparecen de forma natural en los bordes de una fotografía (por ejemplo, al cruzar una arista de un objeto), 
+proponiendo en su lugar el uso de normas fraccionarias $(L_p)^q$ con $p = 3/10$ y $q = 1/16$ (lo que equivale a un exponente exterior $\gamma = q/p = 5/24$)
+optimizadas empíricamente.
+
+Además, en lugar de comparar únicamente valores directos de frontera, el método \cite{articulopomeranz} incorpora una \emph{compatibilidad basada en predicción} apoyada en la expansión de Taylor de primer orden. Si denotamos por $B_1(x_i, R) \in \mathbb{R}^{K \times 3}$ a la última línea de píxeles de la pieza $x_i$ en la frontera $R$, y por $B_2(x_i, R) \in \mathbb{R}^{K \times 3}$ a la penúltima línea inmediatamente interior, la derivada discreta hacia atrás en el borde viene dada por $B_1(x_i, R) - B_2(x_i, R)$. Asumiendo continuidad lineal al cruzar la costura hacia la pieza vecina, el valor cromático esperado en la primera línea de $x_j$ es:
+\begin{equation}
+    \text{Pred}(x_i, R) = B_1(x_i, R) + \bigl(B_1(x_i, R) - B_2(x_i, R)\bigr) = 2B_1(x_i, R) - B_2(x_i, R).
+    \label{eq:prediccion_taylor}
+\end{equation}
+
+Evaluando el error de predicción de forma simétrica en ambos sentidos ($x_i \to x_j$ y $x_j \to x_i$) mediante la norma fraccionaria $(L_p)^q$, se obtiene la disimilitud predictiva:
+\begin{equation}
+\begin{split}
+    D_{p,q}(x_i, x_j, R) = \Biggl[ \sum_{k=1}^{K} \sum_{c=1}^{3} \Bigl(
+    &\bigl|\text{Pred}(x_i, R)_{k,c} - B_1(x_j, R_{\text{op}})_{k,c}\bigr|^p \\
+    &+ \bigl|\text{Pred}(x_j, R_{\text{op}})_{k,c} - B_1(x_i, R)_{k,c}\bigr|^p \Bigr) \Biggr]^{\frac{q}{p}},
+    \label{eq:disimilitud_pomeranz}
+\end{split}
+\end{equation}
+con $p = 3/10$ y $q/p = 5/24$. Por simetría de la suma, se satisface $D_{p,q}(x_i, x_j, R) = D_{p,q}(x_j, x_i, R_{\text{op}})$.
 
 
-\subsection{Métrica de disimilitud de bordes predictiva}
+\subsubsection{Conversión a compatibilidad mediante normalizadión adaptativa por cuartil}
 
-\subsection{Conversión a compatibilidad mediante normalizadión adaptativa por cuartil}
+Las disimilitudes brutas $D_{p,q}$ dependen fuertemente de la textura local: una pieza perteneciente a un cielo liso exhibe 
+diferencias absolutas muy pequeñas frente a cualquier otra pieza lisa, mientras que una pieza muy texturizada acumula errores absolutos 
+mayores incluso con su vecino verdadero. Para contextualizar cada borde respecto a sus propios candidatos y enfatizar la discriminación de 
+los mejores emparejamientos, las disimilitudes se transforman en puntuaciones de compatibilidad en $(0, 1]$ mediante una función exponencial 
+normalizada por fila con el primer cuartil:
 
-\subsection{Relaciones de máxima confianza recíproca: Best Buddies}
+\begin{equation}
+    C(x_i, x_j, R) = \exp\!\left( -\frac{D_{p,q}(x_i, x_j, R)}{Q_{0{,}25}(i, R)} \right), \qquad C(x_i, x_i, R) = 0,
+    \label{eq:compatibilidad_cuartil}
+\end{equation}
+donde $Q_{0{,}25}(i, R)$ es el primer cuartil (percentil $25$) del conjunto de disimilitudes $\{D_{p,q}(x_i, x_m, R) \mid m \neq i\}$. De este modo, si un candidato alcanza el primer cuartil de disimilitud ($D_{p,q} = Q_{0{,}25}$), su compatibilidad se fija en $e^{-1} \approx 0{,}368$ independientemente del contraste o la textura de la región.
+
+\subsubsection{Relaciones de máxima confianza recíproca: \textit{Best Buddies}}
+
+Dado que el algoritmo no tiene acceso al \textit{ground truth}, requiere un mecanismo interno para estimar qué uniones son fiables. Dos piezas $x_i$ y $x_j$ forman una pareja \textit{Best Buddies} en el par de direcciones opuestas $(R, R_{\text{op}})$ si y solo si ambas se seleccionan mutuamente como su candidato de máxima compatibilidad:
+\begin{equation}
+    \forall x_k \in \mathcal{P},\; C(x_i, x_j, R) \ge C(x_i, x_k, R) \quad \wedge \quad \forall x_m \in \mathcal{P},\; C(x_j, x_i, R_{\text{op}}) \ge C(x_j, x_m, R_{\text{op}}).
+    \label{eq:best_buddies}
+\end{equation}
+
+Esta condición define un tensor binario simétrico $\text{BB}(R, i, j) \in \{0, 1\}$. En \cite{articulopomeranz} se constata que las relaciones \textit{Best Buddies} presentan una precisión real muy elevada frente a las adyacencias verdaderas y una fuerte correlación lineal con la precisión de vecindad del tablero reconstruido, convirtiéndose tanto en heurística de colocación como en criterio ciego de parada y selección entre ejecuciones.
+
+
 
 \subsection{El colocador voraz: The Placer}
 
@@ -194,9 +309,10 @@ La evaluación del trabajo se realizará en base a una rúbrica que se proporcio
 
 
 
-
+% =======================================================
 \section{Implementación}
-
+\label{sec:implementacion}
+% =======================================================
 Esta sección de la documentación  debe incluir la descripción de la implementación (pero no el código), especificando las tecnologías usadas, el diseño, módulos o partes principales. \textbf{Debe quedar muy claro cuál es la parte original implementada, qué repositorio se ha adaptado o bifurcado, qué librerías se han usado,  todo con referencias apropiadas}. Se debe describir (tanto en la aplicación, como en la documentación, como en la presentación) los pasos seguidos para resolver el problema que se plantea de la forma más divulgativa posible. 
 
 %Se recomienda el uso de Python con la librería \textbf{OpenCV}, \url{https://opencv.org/}.
@@ -217,7 +333,12 @@ El diseño se articula en cuatro variantes para abordar distintos niveles de com
   \item \textbf{Rotación aleatoria y registro en JSON:} sobre las piezas obtenidas mediante partición recursiva se incorporó la rotación selectiva para incrementar la dificultad del puzle. Con una probabilidad \texttt{PROB\_GIRAR}, cada pieza puede rotarse $90^\circ$, $180^\circ$ o $270^\circ$ en sentido horario mediante \texttt{cv2.rotate} (o permanecer en $0^\circ$), considerando que al girar $90^\circ$ o $270^\circ$ se intercambian el ancho y el alto. Además, se genera un archivo \texttt{rotaciones.json} con el nombre de cada pieza, su ángulo, su origen y sus dimensiones originales y finales.
 \end{enumerate}
 
+
+% =======================================================
 \section{Experimentación}
+\label{sec:experimentacion}
+% =======================================================
+
 \subsection{Pruebas de cuadrados, rectángulos, distintos tamaños y rotación}
 Se ejecutaron pruebas de los distintos modos de corte en ese mismo orden empleando \texttt{leon.png} para los recortes cuadrados, rectangulares y con rotación, y para la partición rectangular de distintos tamaños, verificando visualmente los resultados y el registro generado:
 
@@ -242,19 +363,20 @@ Se ejecutaron pruebas de los distintos modos de corte en ese mismo orden emplean
   \label{fig:exp_rectangulares}
 \end{figure}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.55\linewidth]{figuras/vista_previa_piezas.png}
-  \caption{Vista previa de los cortes de partición recursiva sobre la imagen original.}
-  \label{fig:exp_vista_previa}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.55\linewidth]{figuras/piezas_rectangulares_aleatorias.png}
-  \caption{Piezas rectangulares de distintos tamaños generadas por recursión.}
-  \label{fig:exp_rect_aleatorias}
-\end{figure}
+% TODO: Descomentar cuando se añadan las imágenes faltantes en figuras/
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.55\linewidth]{figuras/vista_previa_piezas.png}
+%   \caption{Vista previa de los cortes de partición recursiva sobre la imagen original.}
+%   \label{fig:exp_vista_previa}
+% \end{figure}
+% 
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.55\linewidth]{figuras/piezas_rectangulares_aleatorias.png}
+%   \caption{Piezas rectangulares de distintos tamaños generadas por recursión.}
+%   \label{fig:exp_rect_aleatorias}
+% \end{figure}
 
 \begin{figure}[H]
   \centering
@@ -263,14 +385,12 @@ Se ejecutaron pruebas de los distintos modos de corte en ese mismo orden emplean
   \label{fig:exp_rotadas}
 \end{figure}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.55\linewidth]{figuras/json_piezas_rotadas.png}
-  \caption{Registro de giros y dimensiones guardado en \texttt{rotaciones.json}.}
-  \label{fig:exp_json}
-\end{figure}
-
-\FloatBarrier
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.55\linewidth]{figuras/json_piezas_rotadas.png}
+%   \caption{Registro de giros y dimensiones guardado en \texttt{rotaciones.json}.}
+%   \label{fig:exp_json}
+% \end{figure}
 
 Como conclusión de estas pruebas, las cuadrículas fijas resultan sencillas y ordenadas, pero producen piezas uniformes; la partición recursiva con parámetros de control aporta mayor variedad conservando tamaños manejables, y la rotación con \texttt{rotaciones.json} incrementa la dificultad sin perder la trazabilidad de cada pieza.
 
@@ -314,11 +434,17 @@ Método 4 (Normalizado por canal) & 99.27\% & 546/550 & 99.27\% (544/548) & 1.20
 \end{tabular}
 \end{table}
 
+% =======================================================
 \section{Manual de usuario}
+\label{sec:manual}
+% =======================================================
 
 Se debe incluir un breve manual de usuario en caso de que se desarrolle una aplicación propia. Si se implementa un notebook de Jupyter, no es necesario un manual de usuario, sino que debe quedar muy guiado, explicando todos los pasos y parámetros.  
 
+% =======================================================
 \section{Uso de IA en este trabajo} Se pueden utilizar herramientas de IA en cualquier fase y con cualquier alcance. Su uso no está limitado, pero debéis \textbf{declararlo con claridad y ser capaces de explicar y defender las decisiones, la teoría, el código y los resultados del trabajo.} 
+\label{sec:ia}
+% =======================================================
 
 Se deben incluir los siguientes puntos:
 
@@ -333,15 +459,24 @@ Se deben incluir los siguientes puntos:
 
  En la defensa, cualquier integrante del grupo deberá poder explicar las partes esenciales del trabajo, con independencia de cómo se hayan desarrollado.
 
+% =======================================================
 \section{Conclusiones}
+\label{sec:conclusiones}
+% =======================================================
 
 Se debe introducir una sección de conclusiones que incluyan propuestas claras de mejora o extensión del trabajo (por ejemplo, si no se han podido alcanzar todos los objetivos iniciales). También conclusiones sobre los resultados obtenidos, en qué medida difieren de los esperados. Además, son apropiadas conclusiones sobre las desviaciones en cuanto a la planificación inicial de tiempos, así como conclusiones sobre la experiencia de la realización del trabajo (lecciones aprendidas) y sobre el uso de IA en su elaboración.
 
+% =======================================================
 \section{Autoevaluación}
+\label{sec:autoevaluacion}
+% =======================================================
 
 Siguiendo la rúbrica dada, se debe detallar, por parte de  \textbf{cada miembro del grupo}, la puntuación para el trabajo que se considera justa en cada apartado. 
 
+% =======================================================
 \section{Tabla de tiempos}
+\label{sec:tiempos}
+% =======================================================
 
 
 Se debe justificar el trabajo realizado por cada componente del grupo, indicando el {\bf tiempo total que cada miembro del grupo ha dedicado} al trabajo (lo que puede implicar diferencia de notas obtenidas por los distintos miembros del grupo). El trabajo realizado debe ser de {\bf 50 horas por estudiante}. Además, debe haber un plan de trabajo \textbf{individual} detallado con las {\bf tareas específicas realizadas por cada miembro} del grupo. Ejemplos de tareas son: implementación de la función "tal" del código; búsqueda de información y redacción del concepto "tal"; Generación de tabla ilustrativa para el proceso "tal". No son tareas: escribir la documentación; desarrollar código; hacer la presentación. Se puede usar la tabla siguiente o bien documentos generados por la herramienta de gestión de proyectos que se prefiera.
