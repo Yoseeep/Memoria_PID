@@ -195,6 +195,7 @@ normalizada por fila con el primer cuartil:
 \end{equation}
 donde $Q_{0{,}25}(i, R)$ es el primer cuartil (percentil $25$) del conjunto de disimilitudes $\{D_{p,q}(x_i, x_m, R) \mid m \neq i\}$. De este modo, si un candidato alcanza el primer cuartil de disimilitud ($D_{p,q} = Q_{0{,}25}$), su compatibilidad se fija en $e^{-1} \approx 0{,}368$ independientemente del contraste o la textura de la región.
 
+
 \subsubsection{Relaciones de máxima confianza recíproca: \textit{Best Buddies}}
 
 Dado que el algoritmo no tiene acceso al \textit{ground truth}, requiere un mecanismo interno para estimar qué uniones son fiables. Dos piezas $x_i$ y $x_j$ forman una pareja \textit{Best Buddies} en el par de direcciones opuestas $(R, R_{\text{op}})$ si y solo si ambas se seleccionan mutuamente como su candidato de máxima compatibilidad:
@@ -206,107 +207,156 @@ Dado que el algoritmo no tiene acceso al \textit{ground truth}, requiere un meca
 Esta condición define un tensor binario simétrico $\text{BB}(R, i, j) \in \{0, 1\}$. En \cite{articulopomeranz} se constata que las relaciones \textit{Best Buddies} presentan una precisión real muy elevada frente a las adyacencias verdaderas y una fuerte correlación lineal con la precisión de vecindad del tablero reconstruido, convirtiéndose tanto en heurística de colocación como en criterio ciego de parada y selección entre ejecuciones.
 
 
+\subsubsection{El colocador voraz: \textit{The Placer}}
 
-\subsection{El colocador voraz: The Placer}
+El módulo \textit{Placer} recibe una pieza semilla inicial (o un tablero parcial ya fijado) y coloca las piezas restantes una a una garantizando 
+que cada pieza aparece exactamente una vez. Mientras que Pomeranz et al.\ \cite{articulopomeranz} restringen el crecimiento a las dimensiones conocidas 
+del puzle, en nuestra implementación se prescinde de dimensiones prefijadas representando el tablero sobre coordenadas relativas $(x, y) \in \mathbb{Z}^2$ 
+con la semilla en $(0, 0)$, creciendo libremente hacia los cuatro semiplanos 
+%(lo que prepara la transición al caso rectangular heterogéneo y explica posibles 
+%deformaciones de envolvente como $25 \times 26$ en imágenes conflictivas)
+.
 
-\subsection{Extracción de componentes conexas y refinamiento iterativo: Segmenter y Shifter}
-
-
-
-
-
------
-
-La sección \textit{Planteamiento teórico} debe plantear el problema a resolver, así como describir los algoritmos propuestos para su resolución. 
-
-La realización del trabajo está programada en {\bf 3 fases}, en cada una de las cuales se realiza un {\bf Seguimiento} que consiste en que todos los miembros del grupo le explican sus progresos a la profesora y cada miembro entrega un pequeño informe individual del trabajo realizado hasta el momento. {\bf Estos seguimientos son obligatorios}. Se debe hablar con la profesora en caso de dificultades para asistir. Al final de los seguimientos, la profesora asignará un {\bf coeficiente corrector (entre 0 y 1) individual a la nota de trabajo conjunta, en base al trabajo individual realizado por cada mienmbro del grupo. }
-\subsection*{FASE 1}
-En la primera fase, \textbf{los miembros del grupo} realizarán la \textbf{propuesta del trabajo dirigido} (TD), acordando con el profesorado el trabajo a realizar. 
-
-Para la búsqueda de libros y bases de datos de revistas, se puede consultar el catálogo fama de la US \url{http://fama.us.es/}. Se recomiendan las bases de datos ScienceDirect (Elsevier), IEEE Xplore y Sringerlink. Si se accede desde fuera de la Universidad, se tendrá que usar el UVUS. Se pueden encontrar recursos para buscar ideas en el documento \textit{Enlaces de interés} del contenido en ev.
-
-En la \textbf{Fase 1}, se debe entregar la {\bf planificación inicial} y la {\bf lista de objetivos} del TD. En la planificación se debe describir cómo se distribuirán las {\bf 50 horas/persona} que el grupo debe dedicar al TD, incluidas las sesiones de clase dedicadas al trabajo.  
-En esta fase debe comprenderse la teoría relativa al trabajo a realizar y quedar perfectamente definido. 
-
-\subsection*{FASE 2}
-En esta fase se comenzará a trabajar en la parte práctica y explicación del método. Se recomienda comenzar a escribir la documentación desde el principio.
-
-El algoritmo (o algoritmos) a implementar debe estar perfectamente claro y diseñado. Al finalizar la Fase 2, se mostrará una primera versión de la implementación, algo mínimo. Se puede hacer "fork" de un repositorio ya existente, {\bf dejando claro la contribución/adaptación/ experimentación propia}. Toda la implementación debe organizarse en un repositorio que se compartirá con la profesora.
-
-Se procurará tener un producto mínimo viable de la implementación al final de la fase, así como una primera versión de la documentación. 
-
- Se mostrará la hoja de tiempos realizada hasta ese momento y \textbf{se revisarán los objetivos iniciales} planteados.
-
-\subsection*{FASE 3}
-
-En la última fase se realizará la experimentación para poder evaluar y comparar el método implementado y poder inferir conclusiones. Al final de la Fase 3, se tendrá una primera versión de la presentación (aunque sólo sea un índice), junto con una revisión de la documentación y de la implementación. 
-
-\vspace{1cm}
-En la siguiente tabla se resumen los hitos que deben alcanzarse (y entregarse) al final de cada Fase: 
-
-    \begin{center}
-    \begin{tabular}{|c||l|}
-    \hline
-  Seguimiento 1 & Propuesta del TD basándose en una fuente científica.   \\& Planificación inicial y lista de objetivos. \\
-  & Estudio y comprensión del método elegido. \\
-  & Hoja de tiempos individual.\\
-\hline
-Seguimiento 2  & Primera versión de la implementación y de la documentación. \\ &  Hoja de tiempos individual.\\& Revisión de los objetivos. \\
-\hline
- Seguimiento 3  & Primera versión de la presentación.  \\& Revisión de la documentación  y de la  implementación.\\&  Hoja de tiempos individual.\\
-\hline
-    \end{tabular}
-    \end{center}
-Los días dedicados a Seguimiento aparecen en el Calendario publicado en ev. Cada grupo tendrá que agendar con la profesora al menos 3 reuniones para los seguimientos obligatorios.
-
-\textbf{Todos} los miembros del grupo deberán \textbf{intervenir en la exposición final}, en la que deberán defender su trabajo y comentar los logros teóricos y de implementación obtenidos. Además, deberá hacerse algún ejemplo usando la implementación desarrollada (\textbf{20 minutos en total}). Las exposiciones se realizarán en horario de clase en las dos últimas semanas. Después se abrirá un turno de preguntas.
-
-Para la entrega, cada grupo deberá subir, en respuesta a una actividad creada para tal efecto en la ev, los siguientes elementos:
-
- \begin{itemize}
-\item \url{documentacion.pdf}. Consiste en un fichero \url{.pdf} correspondiente a la documentación. 
-
-Estructura de la documentación:
-
+En cada paso del bucle voraz:
 \begin{enumerate}
-\item[]  Título
-\item[]  Autores
-\item[]  Resumen
-\item  Introducción 
-\item  Planteamiento teórico 
-\item  Implementación
-\item  Experimentación
-\item  (Manual de usuario)
-\item Uso de IA en este trabajo
-\item  Conclusiones
-\item Autoevaluación de cada miembro
-\item  Tabla de tiempos
-\item[]  Bibliografía
+    \item Se identifican todos los huecos vacíos adyacentes ortogonalmente a alguna pieza colocada y se filtran los \textbf{huecos prioritarios}, 
+    es decir, aquellos que poseen el máximo número de vecinos ya ocupados. Comenzar por huecos rodeados de $2$ o $3$ vecinos aporta mayor contexto 
+    geométrico y mantiene el contorno compacto.
+    \item Para cada hueco prioritario $h$ y cada pieza libre $c$, se contabiliza el número de enlaces \textit{Best Buddies} con los vecinos 
+    ocupados de $h$ ($\text{num\_bb}$) y su compatibilidad promedio ($\text{comp\_media}$).
+    \item Mientras el artículo original desempata directamente por compatibilidad media cuando hay varios candidatos \textit{Best Buddies}, 
+    nuestra implementación refina el criterio priorizando primero el mayor número simultáneo de enlaces \textit{Best Buddies} mediante la tupla lexicográfica:
+    \begin{equation}
+        \text{Puntuación}(h, c) = \bigl(\mathbb{I}[\text{num\_bb} > 0],\; \text{num\_bb},\; \text{comp\_media}\bigr),
+        \label{eq:tupla_placer_orig}
+    \end{equation}
+    donde el indicador binario explícito es equivalente a comprobar $\text{num\_bb} > 0$ y se mantiene en la implementación por claridad estructural frente a la extensión rectangular.
 \end{enumerate}
 
-Se puede usar el fichero \url{main.tex} disponible en enseñanza virtual como plantilla de Latex\footnote{Véase el Anexo para algunos apuntes rápidos sobre escritura de textos en LaTex (tomados de \url{Overleaf.com}.}, que es el que se ha usado en este documento. Se recomienda el uso de editores online de LaTeX como \url{Overleaf.com}, aunque a día de hoy, la versión gratuita sólo permite dos colaboradores.
 
-Las referencias se citan así:
-bla, bla \cite{articulopomeranz}, bla, bla \cite{nuestrorepo}. La bibliografía
-debe seguir el estilo de este documento, con las referencias ordenadas alfabéticamente por autores.
+\subsubsection{Extracción de componentes conexas y reubicación: \textit{Segmenter} y \textit{Shifter}}
 
-También se puede documentar el trabajo en un Notebook de Jupyter, en el que también se puede incluir código LaTex e imprimirlo como pdf.
-
-\item \url{Repositorio}. Se debe crear un repositorio github, y referenciarlo en la documentación. 
-
-Si se ha desarrollado una aplicación propia, debe contener todo el código utilizado, comentado y modulado. Debe contener el ejecutable, si existiera, junto con todos los archivos necesarios para su ejecución de forma que no dé errores de compilación.
-Debe contener un {\bf Readme} con instrucciones para ejecutar el código.
-Se debe incluir una carpeta \textbf{images} con imágenes de muestra, incluyendo las imágenes usadas en la experimentación.
-
-En caso de que exista ya una implementación en un repositorio público asociado al trabajo escogido, se debe desarrollar una versión propia, haciendo una bifurcación (fork) del repositorio que incluya explicaciones, paso a paso, ejemplos, modificaciones, etc. Por ejemplo, se puede hacer un notebook de jupyter que incluya ejemplos de uso o la experimentación.
-Aquí el archivo {\bf Readme} deberá referenciar bien el trabajo original y explicar la aportación propia.
-
-
-\item \url{presentacion.pdf}. Consiste en un fichero \url{.pdf} con la presentación que se usará en clase para exponer el trabajo.
+Aunque los bloques formados por enlaces \textit{Best Buddies} suelen estar internamente bien ensamblados, el crecimiento puramente voraz desde una 
+sola semilla puede unir bloques correctos en posiciones globales desplazadas. Para corregir estos bloqueos, el método \cite{articulopomeranz} incorpora dos operadores de refinamiento:
+\begin{itemize}
+    \item \textbf{\textit{Segmenter}:} modela el tablero completo como un grafo cuyas aristas unen piezas adyacentes únicamente cuando cumplen el predicado
+    de corte $\text{BB}(R, x_i, x_j) = 1$. Mediante un algoritmo de crecimiento de regiones (\textit{region growing}) \cite{pitas2000} implementado 
+    con búsqueda en anchura (BFS), particiona el tablero en componentes conexas e identifica la mayor de ellas, $S_{\max}$.
+    \item \textbf{\textit{Shifter}:} descarta las piezas ajenas a $S_{\max}$ y traslada este segmento principal al origen $(0, 0)$ como nuevo 
+    tablero ancla para la siguiente iteración de reconstrucción. Al liberar las piezas periféricas y permitir que vuelvan a ubicarse alrededor del 
+    núcleo más fiable, los bloques mal posicionados pueden reensamblarse en ubicaciones más coherentes.
 \end{itemize}
 
-La evaluación del trabajo se realizará en base a una rúbrica que se proporcionará en la ev. 
 
+\subsubsection{Orquestación del \textit{Solver}, criterio de parada y selección de semillas}
+\label{sec:teoria_solver_orig}
+
+Los módulos descritos en los apartados anteriores se integran en un \textit{solver} completo que ejecuta el siguiente flujo de extremo a extremo:
+\begin{enumerate}
+    \item \textbf{Fase preliminar:} carga del conjunto de piezas, conversión al espacio perceptual CIE LAB, cálculo de las disimilitudes predictivas $D$, 
+    normalización adaptativa por cuartil $C$ y extracción de la matriz binaria de relaciones recíprocas \textit{Best Buddies}.
+    \item \textbf{Construcción inicial:} a partir de una pieza semilla inicial $s$, \textit{The Placer} ensambla iterativamente un primer tablero completo.
+    \item \textbf{Refinamiento iterativo:} se encadena el ciclo $\textit{Segmenter} \to \textit{Shifter} \to \textit{Placer}$ hasta que el tablero converge 
+    en una única componente conexa de tamaño $N$ o se alcanza un máximo local.
+\end{enumerate}
+
+Dado que durante la ejecución real el resolvedor no tiene acceso a la imagen original ni al \textit{ground truth}, utiliza la propia 
+métrica \textbf{\textit{Best Buddies} como estimador ciego de calidad} tanto para decidir cuándo detener las iteraciones de refinamiento como 
+para comparar distintos tableros candidatos. En lo relativo al criterio de parada, mientras Pomeranz et al.\ detienen el bucle al alcanzar un máximo local 
+en el \textbf{ratio} de enlaces \textit{Best Buddies} frente al total de adyacencias físicas del tablero, nuestra implementación exige una mejora estricta 
+en el \textbf{número absoluto} de pares adyacentes \textit{Best Buddies}, evitando favorecer configuraciones con menos aristas totales cuando un tablero 
+sin dimensiones prefijadas se deforma.
+
+Por último, el resultado de una única ejecución sigue dependiendo de la pieza semilla escogida, pues una semilla situada en una zona uniforme o texturizada 
+de baja discriminación puede inducir un mínimo local en el \textit{Placer}. Para mitigar esta sensibilidad, Pomeranz et al.\ \cite{articulopomeranz} repiten 
+el proceso completo $10$ veces partiendo de \textbf{semillas aleatorias} y seleccionan la reconstrucción con mayor puntuación \textit{Best Buddies}. La elección 
+de $10$ ejecuciones obedece a un compromiso empírico para contener el elevado coste computacional —cada ejecución en sus experimentos tardaba varios minutos—, 
+motivo por el cual los propios autores señalan en sus conclusiones la búsqueda de un criterio para predecir buenas semillas iniciales como línea de trabajo futuro. 
+En respuesta a esa cuestión abierta, nuestra implementación incorpora una estrategia \textbf{\textit{Multi-Start} determinista y configurable}: se ordenan las piezas 
+según su grado total de conexiones \textit{Best Buddies} y se permite lanzar el algoritmo el número $k$ de ejecuciones deseado ($1 \le k \le N$) sobre las $k$ piezas 
+candidatas más conectadas, conservando finalmente el tablero con mayor puntuación ciega \textit{Best Buddies}.
+
+
+
+%----------------------------------------------------------------------
+\subsection{Extensión al caso de piezas rectangulares de tamaño variable}
+\label{sec:teoria_extendido}
+
+A partir de los mismos principios perceptuales (espacio CIE LAB, predicción lineal de Taylor, norma $(L_p)^q$ y ciclo voraz con autoevaluación \textit{Best Buddies}), 
+la generalización a piezas heterogéneas\footnote{Como en los cortes guillotina y no-guillotina.} exige resolver cuatro rupturas estructurales respecto al modelo 
+cuadrado de la Sección~\ref{sec:teoria_original}.
+
+
+\subsubsection{Ruptura de la retícula y topologías 1-a-\textit{N} y no-guillotina}
+
+Cuando cada pieza posee dimensiones arbitrarias $(W_i, H_i)$ en píxeles:
+\begin{enumerate}
+    \item Desaparece la cuadrícula discreta $\mathbb{Z}^2$: un desplazamiento de $+1$ celda deja de tener significado, ya que una pieza alta puede tocar simultáneamente a dos o más piezas bajas en su borde derecho (\emph{contactos 1-a-$N$}), o bien tocar solo parcialmente a una vecina (\emph{contactos escalonados}).
+    \item Dos piezas de tamaños diferentes no pueden compararse mediante una suma directa de píxeles si sus bordes miden distinto o si solo comparten un subtramo de frontera.
+    \item Se rompe la reciprocidad simple 1-a-1 de \textit{Best Buddies}, puesto que un borde largo de una pieza puede emparejarse simultáneamente con múltiples piezas cortas en desplazamientos disjuntos (relaciones 1-a-$N$).
+    \item Las particiones no-guillotina (patrón en molinillo) contienen piezas centrales rodeadas por cuatro piezas desfasadas entre sí, por lo que el motor de colocación debe ser capaz de apoyar nuevas piezas sobre cualquier esquina cóncava en forma de «L» o borde libre sin asumir cortes pasantes de extremo a extremo.
+\end{enumerate}
+
+
+\subsubsection{Disimilitud normalizada por longitud y ventana deslizante}
+
+Sea $L_i$ la longitud en píxeles de la frontera $(x_i, R)$ ($L_i = W_i$ para $R \in \{\text{top}, \text{bottom}\}$ y $L_i = H_i$ para 
+$R \in \{\text{left}, \text{right}\}$), y sea $L_j$ la longitud de la frontera opuesta $(x_j, R_{\text{op}})$. De forma análoga a la 
+Sección~\ref{sec:teoria_original}, para cada frontera $(x_i, R)$ se extraen su línea exterior $B_1(x_i, R) \in \mathbb{R}^{L_i \times 3}$, 
+su línea interior adyacente $B_2(x_i, R) \in \mathbb{R}^{L_i \times 3}$ y la predicción lineal de Taylor $\text{Pred}(x_i, R) = 2B_1(x_i, R) - B_2(x_i, R)$ 
+definida en~\eqref{eq:prediccion_taylor}.
+
+Supóngase que las fronteras $(x_i, R)$ y $(x_j, R_{\text{op}})$ se comparan a lo largo de un tramo compartido de longitud $L \le \min(L_i, L_j)$ que comienza 
+en el desplazamiento entero $\text{off}_i \in \{0, 1, \dots, L_i - L\}$ sobre $(x_i, R)$ y en el desplazamiento $\text{off}_j \in \{0, 1, \dots, L_j - L\}$ 
+sobre $(x_j, R_{\text{op}})$. Para evitar que los bordes más largos acumulen artificialmente mayor error que los cortos por el mero hecho de sumar más píxeles, 
+la suma de diferencias predictivas elevadas a $p$ se divide entre la longitud compartida $L$ antes de aplicar el exponente exterior $q/p$:
+\begin{equation}
+\begin{split}
+    D_{\text{seg}}(x_i, x_j, R, \text{off}_i, \text{off}_j, L) = \Biggl[ \frac{1}{L} \sum_{k=1}^{L} \sum_{c=1}^{3} \Bigl(
+    &\bigl|\text{Pred}(x_i, R)_{\text{off}_i + k,\, c} - B_1(x_j, R_{\text{op}})_{\text{off}_j + k,\, c}\bigr|^p \\
+    &+ \bigl|\text{Pred}(x_j, R_{\text{op}})_{\text{off}_j + k,\, c} - B_1(x_i, R)_{\text{off}_i + k,\, c}\bigr|^p \Bigr) \Biggr]^{\frac{q}{p}},
+    \label{eq:disimilitud_segmento}
+\end{split}
+\end{equation}
+con $p = 3/10$ y $q/p = 5/24$. Nótese que, cuando todas las piezas son cuadrados de lado constante ($L_i = L_j = L = K$ y $\text{off}_i = \text{off}_j = 0$), 
+la expresión~\eqref{eq:disimilitud_segmento} se reduce exactamente a $D_{\text{seg}}(x_i, x_j, R, 0, 0, K) = K^{-q/p} D_{p,q}(x_i, x_j, R)$; dado que el 
+factor $K^{-q/p}$ es idéntico en toda la matriz de disimilitud, se cancela al normalizar por el primer cuartil $Q_{0{,}25}(i, R)$ (Apéndice~\ref{invarianteCompatibilidad}), 
+preservando la equivalencia matemática con el modelo original.
+
+Durante la fase preliminar, al evaluar una pareja de piezas $(x_i, x_j)$ en un par de direcciones opuestas $(R, R_{\text{op}})$ cuyas 
+longitudes $L_i$ y $L_j$ difieren (asumiendo sin pérdida de generalidad $L_i \le L_j$), el borde corto completo $(x_i, R)$ ($\text{off}_i = 0$, 
+longitud $L = L_i$) puede encajar en cualquier desplazamiento entero $\text{off} \in \{0, 1, \dots, L_j - L_i\}$ a lo largo del borde largo $(x_j, R_{\text{op}})$. 
+Para hallar el mejor acoplamiento potencial se desliza el borde corto mediante una ventana móvil sobre el borde largo:
+\begin{equation}
+    \text{off}^*(x_i, x_j, R) = \arg\min_{0 \le \text{off} \le L_j - L_i} D_{\text{seg}}(x_i, x_j, R, 0, \text{off}, L_i).
+    \label{eq:mejor_offset}
+\end{equation}
+Con dicho desplazamiento óptimo se evalúa la disimilitud segmental mínima entre ambos bordes:
+\begin{equation}
+    D^*_{p,q}(x_i, x_j, R) = D_{\text{seg}}\bigl(x_i, x_j, R, 0, \text{off}^*(x_i, x_j, R), L_i\bigr),
+    \label{eq:disimilitud_optima}
+\end{equation}
+invirtiéndose los papeles cuando $L_i > L_j$. Gracias a la simetría 
+$D_{\text{seg}}(x_i, x_j, R, \text{off}_i, \text{off}_j, L) = D_{\text{seg}}(x_j, x_i, R_{\text{op}}, \text{off}_j, \text{off}_i, L)$, 
+basta recorrer las direcciones $R \in \{\text{right}, \text{bottom}\}$ y asignar por simetría $D^*_{p,q}(x_j, x_i, R_{\text{op}}) = D^*_{p,q}(x_i, x_j, R)$, 
+reduciendo a la mitad el coste de la fase preliminar. A partir de las disimilitudes óptimas $D^*_{p,q}(x_i, x_j, R)$ se obtiene el primer cuartil $Q_{0{,}25}(i, R)$ 
+de cada fila $\{D^*_{p,q}(x_i, x_m, R) \mid m \neq i\}$ y la matriz de compatibilidad preliminar conforme a~\eqref{eq:compatibilidad_cuartil}.
+
+Posteriormente, durante la colocación física en el tablero, una pieza ya ubicada $x_i$ y una pieza candidata $x_j$ que se tocan en la dirección $R$ 
+pueden compartir únicamente un tramo parcial de longitud $L_{\text{c}} \le \min(L_i, L_j)$ en desplazamientos concretos $(\text{off}_i, \text{off}_j)$ 
+fijados por sus coordenadas en píxeles. En lugar de consultar un valor estático precalculado, la compatibilidad de ese contacto se evalúa en tiempo real 
+sobre el subtramo compartido exacto mediante el promedio simétrico de las compatibilidades normalizadas con los cuartiles de ambas fronteras:
+\begin{equation}
+\begin{split}
+    C_{\text{seg}}(x_i, x_j, R, \text{off}_i, \text{off}_j, L_{\text{c}}) = \frac{1}{2} \Biggl[
+    &\exp\!\left( -\frac{D_{\text{seg}}(x_i, x_j, R, \text{off}_i, \text{off}_j, L_{\text{c}})}{Q_{0{,}25}(i, R)} \right) \\
+    + &\exp\!\left( -\frac{D_{\text{seg}}(x_i, x_j, R, \text{off}_i, \text{off}_j, L_{\text{c}})}{Q_{0{,}25}(j, R_{\text{op}})} \right) \Biggr].
+    \label{eq:compatibilidad_simetrica_seg}
+\end{split}
+\end{equation}
+
+
+\subsubsection{\textit{Best Buddies} generalizados (1-a-1 y 1-a-\textit{N})}
 
 
 % =======================================================
