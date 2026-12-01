@@ -527,6 +527,55 @@ El diseño se articula en cuatro variantes para abordar distintos niveles de com
 \end{enumerate}
 
 
+\subsection{Implementación del resolvedor original (\texttt{modules}) y utilidades (\texttt{utils})}
+
+El paquete \texttt{modules} traduce directamente la teoría de la Sección~\ref{sec:teoria_original} en cinco archivos desacoplados:
+\begin{itemize}
+    \item \texttt{preliminar.py}: carga las imágenes cuadradas en CIE LAB (\texttt{float64}), calcula las 4 matrices de compatibilidad ($N \times N$) 
+    mediante extrapolación lineal \texttt{2 * ext - int} y normalización por cuartil \texttt{np.quantile(..., 0.25)}, construye el tensor binario 
+    \texttt{matriz\_bb} de forma $(4, N, N)$ e incluye utilidades de visualización 3$\times$3 de \textit{Best Buddies}.
+    \item \texttt{placer.py}: implementa la clase \texttt{BoardState} sobre diccionario \texttt{(x, y)$\mapsto$  pid}\footnote{pieza id, es decir, identificador de la pieza.} 
+    en $\mathbb{Z}^2$ con límites dinámicos \texttt{min\_x y max\_y}, detección de huecos prioritarios, el bucle codicioso \texttt{placer()} (admitiendo tanto 
+    una pieza semilla como un tablero parcial ancla) y las funciones \\ \texttt{reconstruir\_imagen\_tablero} y \texttt{dibujar\_tablero}, pasando de coordenadas a gráficos.
+    \item \texttt{segmenter.py}: implementa \texttt{obtener\_segmentos\_bb} mediante \texttt{collections.deque} (BFS), ordena las componentes conexas de 
+    mayor a menor tamaño devolviendo $S_{\max}$ en \texttt{segmenter()}, y ofrece \texttt{dibujar\_segmentacion} atenuando al $35\%$ de brillo las piezas descartadas.
+    \item \texttt{shifter.py}: implementa \texttt{shifter()}, que normaliza $S_{\max}$ al origen $(0, 0)$ devolviendo un nuevo \texttt{BoardState}, 
+    y \texttt{calcular\_puntuacion\_bb()}, que contabiliza aristas \textit{Best Buddy} únicas recorriendo únicamente \texttt{RIGHT} y \texttt{BOTTOM}.
+    \item \texttt{solver.py}: orquesta el ciclo completo \texttt{resolver\_puzle} (con parada temprana si $|S_{\max}| = N$ o si no mejora la puntuación BB) 
+    y la estrategia \texttt{resolver\_puzle\_multistart} sobre las $k$ piezas de mayor grado en \texttt{matriz\_bb}.
+\end{itemize}
+
+%Como complemento, el directorio \texttt{utils/} aporta \texttt{metricas.py} (cálculo exacto de \textit{Neighbor Accuracy} y \textit{Direct Accuracy} invariante 
+%a desplazamientos globales) y \texttt{contraste.py} (optimización de contraste $\alpha$ sobre el canal $Y$ en espacio \texttt{YCrCb} minimizando una función de 
+%coste con penalización de \textit{clipping}, aplicable tanto a imágenes enteras como a mosaicos de piezas sueltas). 
+Asimismo, los cuatro cuadernos 
+\texttt{notebooks/*\_paso\_a\_paso.ipynb} y \texttt{uso\_solver.ipynb} documentan interactivamente cada etapa con visualizaciones intermedias.
+
+
+\subsection{Implementación del resolvedor extendido (\texttt{modules\_ext})}
+
+El paquete \texttt{modules\_ext} mantiene la misma separación en cinco módulos para facilitar la comparación directa con \texttt{modules}, introduciendo 
+únicamente las adaptaciones necesarias de la Sección~\ref{sec:teoria_extendido}:
+\begin{itemize}
+    \item \texttt{preliminar\_ext.py}: ordena los archivos mediante ordenación natural (\texttt{\_clave\_orden\_natural}) para evitar desajustes de índices 
+    entre nombres como \texttt{pieza\_2.png} y \texttt{pieza\_10.png}; conserva exactamente la forma original $(H_i, W_i, 3)$ de cada pieza; preextrae los 
+    bordes y predicciones en una estructura indexada; acelera la búsqueda de \textit{offset} óptimo en bordes de distinta longitud vectorizando las ventanas 
+    con \texttt{sliding\_window\_view} de NumPy en \texttt{float32}; devuelve diccionarios estructurados \texttt{compat} y \texttt{bb} (con \texttt{enlaces} 
+    de tipo \texttt{(i\_corto, d, j\_largo, offset)}); y expone \texttt{evaluar\_compatibilidad\_segmento} y \texttt{es\_best\_buddy\_segmento} para consultas 
+    en tiempo real sobre cualquier subtramo compartido.
+    \item \texttt{placer\_ext.py}: redefine \texttt{BoardState} como \texttt{pieza\_id $\mapsto$ (x, y, ancho, alto)} en píxeles, con métodos \texttt{punto\_ocupado}, 
+    \texttt{hay\_colision}, \texttt{obtener\_contactos} (que extrae intervalos exactos para contactos 1-a-1, 1-a-$N$ y escalonados) y \texttt{obtener\_anclajes} 
+    (inspección de los 4 píxeles alrededor de cada vértice). Dentro de \texttt{placer()}, deduplica cajas equivalentes generadas desde vértices vecinos mediante 
+    \texttt{cajas\_evaluadas}, memoriza evaluaciones repetidas de subtramos en \texttt{cache\_segmentos} y aplica la tupla jerárquica extendida de cinco 
+    componentes~\eqref{eq:tupla_placer_ext}.
+    \item \texttt{segmenter\_ext.py}, \texttt{shifter\_ext.py} y \texttt{solver\_ext.py}: adaptan el BFS a contactos físicos reales, desempatan islas por 
+    número de piezas y área total cubierta, normalizan las cajas en píxeles al origen $(0, 0)$ y seleccionan la mejor solución maximizando \texttt{pares\_bb}, 
+    el tamaño del segmento principal y la compacidad del rectángulo envolvente (\texttt{-(ancho * alto)}).
+\end{itemize}
+
+Todo el flujo extendido se acompaña de los cuadernos didácticos \texttt{notebooks/\\ *\_paso\_a\_paso\_ext.ipynb} y del demostrador completo \texttt{uso\_solver\_ext.ipynb}.
+
+
 % =======================================================
 \section{Experimentación}
 \label{sec:experimentacion}
@@ -656,7 +705,50 @@ Se deben incluir los siguientes puntos:
 \label{sec:conclusiones}
 % =======================================================
 
-Se debe introducir una sección de conclusiones que incluyan propuestas claras de mejora o extensión del trabajo (por ejemplo, si no se han podido alcanzar todos los objetivos iniciales). También conclusiones sobre los resultados obtenidos, en qué medida difieren de los esperados. Además, son apropiadas conclusiones sobre las desviaciones en cuanto a la planificación inicial de tiempos, así como conclusiones sobre la experiencia de la realización del trabajo (lecciones aprendidas) y sobre el uso de IA en su elaboración.
+El desarrollo de este Trabajo Dirigido ha permitido estudiar en profundidad, implementar desde cero y extender experimental y 
+algorítmicamente el enfoque codicioso de Pomeranz, Shemesh y Ben-Shahar \cite{articulopomeranz} para la resolución automática 
+de rompecabezas de imágenes.
+
+En relación con los objetivos y resultados obtenidos, la implementación fiel del resolvedor cuadrado (\texttt{modules}) reproduce 
+los resultados esperados del estado del arte y sirvió de base para extraer hallazgos experimentales relevantes: se demostró teórica 
+y empíricamente que el reescalado homogéneo del espacio CIE LAB es redundante por invarianza de la normalización por cuartil; se 
+comprobó que el ciclo \textit{Segmenter--Shifter} mitiga la sensibilidad a la semilla inicial y que el ajuste de contraste en 
+luminancia aporta mejoras en escenas estructuradas sin saturación; se caracterizó el papel del exponente $q$ frente a discontinuidades 
+aisladas; se verificó que las arquitecturas híbridas competitivas combinadas con \textit{Multi-Start} superan a las métricas individuales; 
+y se diseñó una penalización logarítmica acotada que mejora tanto la NA como la DA en el conjunto de McGill sin penalizar el tiempo de cómputo.
+
+En cuanto a la extensión geométrica (\texttt{modules\_ext}), la transición desde celdas discretas en $\mathbb{Z}^2$ hacia 
+cajas en coordenadas exactas de píxeles, disimilitud normalizada por longitud, búsqueda por ventana deslizante y detección 
+de \textit{Best Buddies} 1-a-$N$ demostró ser plenamente eficaz: logró reconstrucciones del $100\%$ tanto en particiones 
+guillotina aleatorias como en particiones no-guillotina en molinillo sobre todas las imágenes evaluadas, manteniendo además 
+compatibilidad total con el caso cuadrado clásico.
+
+Respecto a las desviaciones frente a la planificación inicial, destacan dos decisiones principales:
+\begin{itemize}
+    \item El descarte temprano del repositorio externo \cite{nonin_repo} tras la auditoría incrementó la carga inicial de programación, 
+    pero resultó decisivo para evitar arrastrar errores en el espacio de color, los cuantiles y el módulo \textit{Best Buddies}, dotando al 
+    proyecto de una arquitectura modular limpia y didáctica.
+    \item La resolución automática de piezas rotadas en el \textit{solver} no se completó por restricciones de tiempo y por priorizar la 
+    solidez del resolvedor rectangular heterogéneo y las campañas experimentales. No obstante, el trabajo de generación, rotación discreta 
+    ($90^\circ, 180^\circ, 270^\circ$) y exportación de metadatos en \texttt{rotaciones.json} quedó íntegramente desarrollado dentro de 
+    \texttt{generador\_piezas\_puzle}.
+\end{itemize}
+
+Como líneas claras de trabajo futuro se proponen:
+\begin{enumerate}
+    \item Ampliar \texttt{modules\_ext} para evaluar cada pieza en sus cuatro orientaciones posibles ($0^\circ, 90^\circ, 180^\circ, 270^\circ$) 
+    utilizando \texttt{rotaciones.json} como referencia en la evaluación.
+    \item Acelerar computacionalmente el cálculo preliminar de ventanas deslizantes y la búsqueda de anclajes en \texttt{modules\_ext} (por ejemplo, 
+    mediante indexación espacial o compilación con Numba/Cython) para escalar a puzles heterogéneos de varios cientos de piezas.
+    \item Integrar directamente dentro de \texttt{modules\_ext} la penalización logarítmica acotada de discontinuidades ($\alpha \in [0{,}01, 0{,}05]$) 
+    y la hibridación competitiva dentro del ciclo \textit{Segmenter--Shifter}.
+    \item Investigar métodos automáticos para seleccionar $\alpha$ y $q$ de forma adaptativa en función de la textura de las piezas sin necesidad de 
+    intervención manual.
+\end{enumerate}
+
+Finalmente, la experiencia ha reforzado la importancia de validar matemáticamente y mediante pruebas unitarias cada componente antes de integrarlo, 
+así como el valor de emplear herramientas de IA como acelerador controlado sin delegar en ellas el criterio de diseño ni la verificación experimental.
+
 
 % =======================================================
 \section{Autoevaluación}
