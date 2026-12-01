@@ -358,29 +358,172 @@ sobre el subtramo compartido exacto mediante el promedio simétrico de las compa
 
 \subsubsection{\textit{Best Buddies} generalizados (1-a-1 y 1-a-\textit{N})}
 
+En el caso de piezas rectangulares de distinto tamaño, la reciprocidad simple por fila de matriz es insuficiente, ya que un borde largo $(x_j, R_{\text{op}})$ 
+puede tener como vecinos verdaderos a varias piezas cortas $x_{i_1}, x_{i_2}, \dots$ situadas en desplazamientos disjuntos. Para detectar correctamente tanto 
+enlaces 1-a-1 como 1-a-$N$, un borde completo $(x_i, R)$ de longitud $L_i$ solo se acepta como \textit{Best Buddy} con el subtramo $[\text{off} : \text{off} + L_i]$ 
+de $(x_j, R_{\text{op}})$ (con $L_i \le L_j$ y $\text{off} = \text{off}^*(x_i, x_j, R)$) si supera dos comprobaciones:
+\begin{enumerate}
+    \item \textbf{Integridad del borde de $x_i$:} ninguna otra pieza $x_m \neq x_i$ alcanza una disimilitud menor contra $(x_i, R)$ que la pareja candidata 
+    $(x_j, \text{off})$, evitando enlazar un borde largo de $x_i$ cuando en realidad está subdividido por piezas menores que encajan mejor en subsegmentos suyos.
+    \item \textbf{Competencia bidireccional sobre el subtramo de $x_j$:} ninguna pieza competidora $x_m \notin \{x_i, x_j\}$ (ya tenga longitud menor, igual 
+    o mayor que $L_i$) consigue deslizando su frontera $(x_m, R)$ una disimilitud menor o igual sobre el subtramo $[\text{off} : \text{off} + L_i]$ 
+    de $(x_j, R_{\text{op}})$.
+\end{enumerate}
+
+Cada enlace validado se almacena como una tupla con desplazamiento exacto $(i, R, j, \text{off})$. De este modo, durante el ensamblaje, dos piezas en contacto 
+solo reciben la bonificación de \textit{Best Buddy} cuando se tocan físicamente justo en esa dirección y desplazamiento.
+
+
+\subsubsection{Colocación por coordenadas exactas en píxeles (\textit{Placer} extendido)}
+
+El estado del tablero pasa de un diccionario de celdas a un mapa $\text{pieza\_id} \mapsto (x, y, w, h)$ en coordenadas enteras de píxeles relativas al origen 
+de la semilla. Sobre esta representación continua en píxeles:
+\begin{itemize}
+    \item \textbf{Generación de anclajes en el contorno:} en todo mosaico rectangular sin solapes, cualquier posición donde una nueva pieza quede alineada 
+    con el contorno sin dejar huecos irregulares apoya necesariamente una de sus cuatro esquinas en uno de los vértices de las cajas ya colocadas. 
+    Inspeccionando la ocupación de los cuatro píxeles unitarios alrededor de cada vértice del contorno, se generan automáticamente los puntos de anclaje 
+    y sus direcciones de crecimiento válidas (cuadrantes libres adyacentes a una o dos paredes ortogonales, como los rincones en «L»).
+    \item \textbf{Detección de colisiones:} una caja candidata $(x_j, y_j, w_j, h_j)$ colisiona si su interior intersecta el de alguna pieza ya colocada 
+    $(x_i, y_i, w_i, h_i)$ ($x_j < x_i + w_i$, $x_i < x_j + w_j$, $y_j < y_i + h_i$ y $y_i < y_j + h_j$); las desigualdades estrictas permiten compartir 
+    exactamente una arista sin marcar solape.
+    \item \textbf{Extracción exacta de contactos:} cuando dos cajas $(x_i, y_i, w_i, h_i)$ y $(x_j, y_j, w_j, h_j)$ comparten una frontera horizontal 
+    o vertical con solapamiento positivo ($L_{\text{c}} = \text{fin\_solape} - \text{inicio\_solape} > 0$), se obtienen de forma uniforme los 
+    desplazamientos $(\text{off}_i, \text{off}_j)$ y la dirección $R$ para contactos 1-a-1, 1-a-$N$ o escalonados.
+    \item \textbf{Tupla jerárquica de selección extendida:} para evitar sesgos cuando distintas piezas presentan bordes de diferente longitud, cada 
+    colocación candidata sin colisión se evalúa mediante la tupla lexicográfica de cinco niveles:
+    \begin{equation}
+        \text{Puntuación}_{\text{ext}} = \Bigl(\mathbb{I}[\text{num\_bb} > 0],\; \text{num\_bb},\; |\text{lados\_contacto}|,\; \overline{C}_{\text{ponderada}},\; \text{encajes}\Bigr),
+        \label{eq:tupla_placer_ext}
+    \end{equation}
+    donde $|\text{lados\_contacto}| \in \{1, 2, 3, 4\}$ cuenta las caras distintas apoyadas en vecinos, 
+    $\overline{C}_{\text{ponderada}} = \frac{\sum C_{\text{seg}} \cdot L_{\text{c}}}{\sum L_{\text{c}}}$ pondera la 
+    compatibilidad~\eqref{eq:compatibilidad_simetrica_seg} de cada contacto por su longitud compartida $L_{\text{c}}$ en píxeles, y 
+    $\text{encajes}$ (\texttt{encajes\_exactos}) desempata a favor de coincidencias exactas de esquina y borde completo.
+\end{itemize}
+
+\subsubsection{\textit{Segmenter} y \textit{Shifter} extendidos}
+
+Los dos operadores de refinamiento conservan la función conceptual del método original adaptada a la geometría de cajas en píxeles:
+\begin{itemize}
+    \item \textbf{\textit{Segmenter} extendido:} la búsqueda en anchura (BFS) recorre los contactos físicos reales detectados por 
+    \texttt{obtener\_contactos} entre cajas adyacentes y solo atraviesa una frontera cuando el par $(x_i, x_j)$ satisface un enlace 
+    \textit{Best Buddy} en su dirección y desplazamiento exactos. Para seleccionar el segmento principal $S_{\max}$, en caso de 
+    empate en número de piezas entre dos componentes conexas se prioriza la de mayor área total en píxeles.
+    \item \textbf{\textit{Shifter} extendido:} descarta las piezas ajenas a $S_{\max}$ y traslada las coordenadas en píxeles del 
+    segmento principal para que la esquina superior izquierda de su envolvente comience exactamente en $(0, 0)$, entregando ese 
+    núcleo consolidado como tablero ancla al \textit{Placer} extendido.
+\end{itemize}
+
+\subsubsection{Orquestación del \textit{Solver} extendido y criterio de calidad}
+
+El resolvedor extendido mantiene sin cambios el flujo general descrito en la Sección~\ref{sec:teoria_solver_orig} —fase preliminar, 
+colocación inicial, bucle iterativo $\textit{Segmenter} \to \textit{Shifter} \to \textit{Placer}$ y estrategia \textit{Multi-Start} 
+determinista sobre las $k$ piezas con mayor grado total de conexiones \textit{Best Buddies}—, introduciendo dos adaptaciones 
+específicas en la evaluación del tablero:
+\begin{enumerate}
+    \item \textbf{Conteo de pares \textit{Best Buddies} sobre contactos reales:} en lugar de comprobar las cuatro celdas vecinas 
+    de una cuadrícula fija, la puntuación $\text{pares\_bb}$ inspecciona los contactos físicos reales entre cajas (filtrando las 
+    direcciones \texttt{RIGHT} y \texttt{BOTTOM} para contar cada frontera una sola vez) y contabiliza únicamente aquellos pares 
+    cuya dirección y desplazamiento coinciden con un enlace \textit{Best Buddy} validado.
+    \item \textbf{Criterio lexicográfico de parada y selección de tres niveles:} al operar con piezas de tamaños desiguales sin 
+    dimensiones de tablero prefijadas, dos reconstrucciones distintas pueden empatar en número de pares \textit{Best Buddies}, 
+    pero diferir en cohesión estructural o presentar piezas sobresaliendo en los bordes. Por ello, tanto para aceptar una 
+    iteración del bucle como para elegir la mejor semilla en \textit{Multi-Start}, los tableros candidatos se comparan mediante la tupla:
+    \begin{equation}
+        \text{Calidad}_{\text{ext}} = \bigl(\text{pares\_bb},\; |S_{\max}|,\; -(\text{ancho}\cdot\text{alto})\bigr),
+        \label{eq:criterio_calidad_ext}
+    \end{equation}
+    priorizando el mayor número absoluto de enlaces \textit{Best Buddies}, desempatando a favor de la mayor isla principal $|S_{\max}|$ 
+    y, en último término, penalizando el área de la caja envolvente $\text{ancho}\cdot\text{alto}$ para favorecer mosaicos compactos.
+\end{enumerate}
 
 % =======================================================
 \section{Implementación}
 \label{sec:implementacion}
 % =======================================================
-Esta sección de la documentación  debe incluir la descripción de la implementación (pero no el código), especificando las tecnologías usadas, el diseño, módulos o partes principales. \textbf{Debe quedar muy claro cuál es la parte original implementada, qué repositorio se ha adaptado o bifurcado, qué librerías se han usado,  todo con referencias apropiadas}. Se debe describir (tanto en la aplicación, como en la documentación, como en la presentación) los pasos seguidos para resolver el problema que se plantea de la forma más divulgativa posible. 
 
-%Se recomienda el uso de Python con la librería \textbf{OpenCV}, \url{https://opencv.org/}.
-%Matlab posee también un toolbox de procesamiento de imágenes que se puede usar en los laboratorios de la escuela.
-Una opción muy práctica y recomendable es la de usar la librería \textbf{OpenCV} con Python mediante el gestor de paquetes de Anaconda \url{https://www.anaconda.com} y usar los notebook de Jupyter en los que se puede intercalar ejecución de código con explicaciones teóricas. % Éstas sólo son algunas indicaciones. 
+En esta sección se describe la arquitectura tecnológica, el diseño modular, la auditoría realizada sobre el repositorio encontrado (y descartado)
+y los algoritmos desarrollados en el repositorio del grupo \cite{nuestrorepo}.
 
-Siempre se debe redactar un fichero {\bf Leeme explicando todo lo necesario para poder ejecutar y usar la implementación} en cualquier ordenador (o al menos con el mismo sistema operativo).
+\subsection{Entorno tecnológico y estructura del repositorio}
+
+Todo el proyecto se ha desarrollado en \textbf{Python} dentro de un entorno gestionado con \textbf{Conda}, 
+apoyándose en las siguientes bibliotecas principales:
+\begin{itemize}
+    \item \textbf{OpenCV (\texttt{cv2})} \cite{bradski2000}: lectura y escritura sin pérdidas de piezas, conversiones entre 
+    espacios de color (\texttt{BGR}, \texttt{CIE LAB} e \texttt{YCrCb}), rotaciones discretas y redimensionamiento.
+    \item \textbf{NumPy}: cálculo vectorizado de predicciones lineales, normas fraccionarias, cuantiles, ventanas deslizantes 
+    (\texttt{sliding\_window\_view}) y manipulación de tensores de compatibilidad.
+    \item \textbf{Matplotlib}: generación de vistas previas anotadas sobre las imágenes originales, inspección de relaciones 
+    \textit{Best Buddies}, visualización paso a paso del ensamblaje y gráficas comparativas de los experimentos.
+    \item \textbf{Jupyter Notebook} y \textbf{\texttt{unittest}}: desarrollo interactivo paso a paso con explicaciones didácticas y 
+    validación automática mediante pruebas unitarias.
+\end{itemize}
+
+El repositorio \texttt{PID\_puzzle} \cite{nuestrorepo} se organiza en los siguientes directorios y módulos principales:
+\begin{itemize}
+    \item \texttt{generador\_piezas\_puzle/}: paquete unificado de generadores sintéticos de piezas y utilidades de visualización de cortes.
+    \item \texttt{modules/}: implementación fiel y modular desde cero del resolvedor original de Pomeranz et al.\ para piezas cuadradas 
+    (\texttt{preliminar.py}, \texttt{placer.py}, \texttt{segmenter.py}, \texttt{shifter.py} y \texttt{solver.py}).
+    \item \texttt{modules\_ext/}: implementación extendida del resolvedor para piezas rectangulares de tamaños variables 
+    (\texttt{preliminar\_ext.py}, \texttt{placer\_ext.py}, \texttt{segmenter\_ext.py}, \texttt{shifter\_ext.py} y \texttt{solver\_ext.py}).
+    \item \texttt{utils/}: cálculo de métricas cuantitativas de evaluación (\texttt{metricas.py}) y utilidades de ajuste de contraste sobre 
+    el canal de luminancia (\texttt{contraste.py}).
+    \item \texttt{notebooks/}, \texttt{uso\_solver.ipynb} y \texttt{uso\_solver\_ext.ipynb}: cuadernos didácticos paso a paso para cada etapa 
+    (tanto de la versión original como de la extendida) y cuadernos de demostración integral de extremo a extremo.
+    \item \texttt{benchmarks/} y \texttt{experimentacion/}: baterías de experimentos reproducibles sobre normalización, contraste, sensibilidad 
+    de compatibilidad, hibridación, \textit{multi-start} y discontinuidades.
+    \item \texttt{tests/}: batería automatizada de pruebas unitarias (\texttt{test\_normalizacion.py}, \\ \texttt{test\_placer.py} y \texttt{test\_ext.py}).
+    \item \texttt{banco\_de\_piezas/}: conjunto de imágenes de prueba y particiones pre-generadas.
+\end{itemize}
+
+
+\subsection{Auditoría del repositorio de referencia y decisión de implementación propia}
+
+Al inicio del proyecto, dado que el código MATLAB original enlazado en \cite{articulopomeranz} ya no se encontraba accesible en línea, el 
+equipo localizó el repositorio público en Python de Lan y Nonin \cite{nonin_repo}, que declaraba implementar el método de Pomeranz et al. 
+Sin embargo, antes de bifurcarlo, se llevó a cabo una auditoría técnica exhaustiva que reveló ocho discrepancias fundamentales respecto al 
+artículo científico:
+\begin{enumerate}
+    \item Operaba por defecto en el espacio \textbf{RGB} en lugar del espacio perceptual \textbf{CIE LAB}.
+    \item Empleaba por defecto la norma $L_2$ sin valor absoluto en lugar de la norma fraccionaria $(L_p)^q$ con $p = 3/10$ y $q = 1/16$ ($\gamma = 5/24$).
+    \item Redondeaba los cuartiles a $3$ decimales, provocando empates numéricos masivos en la normalización de compatibilidades.
+    \item No implementaba la extrapolación lineal predictiva de Taylor ($\text{Pred} = 2B_1 - B_2$).
+    \item No calculaba ni comprobaba las relaciones recíprocas \textit{Best Buddies}.
+    \item No priorizaba los huecos del tablero en función del número de vecinos ya ocupados.
+    \item Implementaba el módulo \textit{Shifter} con una lógica distinta a la descrita por los autores.
+    \item Contenía errores de nomenclatura en variables internas que dificultaban la comprensión didáctica y la extensión geométrica.
+\end{enumerate}
+
+Ante la acumulación de desviaciones críticas, se decidió descartar dicho repositorio como base y desarrollar 
+una \textbf{implementación 100\,\% propia desde cero}, garantizando fidelidad matemática con el artículo original, claridad pedagógica 
+y un diseño limpio fácilmente generalizable a piezas rectangulares.
 
 \subsection{Generación de piezas de puzle: cuadrados, rectángulos, distintos tamaños y rotación}
-Para esta etapa del proyecto se desarrollaron scripts en \textbf{Python} utilizando la librería \textbf{OpenCV} (\texttt{cv2}) para cortar una imagen original en distintos tipos de piezas de puzle, empleando también módulos estándar como \texttt{os}, \texttt{random}, \texttt{shutil} y \texttt{json} dentro del entorno de Conda y gestionando el código en su propio repositorio de Git con su archivo \texttt{README.md}.
+Para esta etapa del proyecto se desarrollaron scripts en \textbf{Python} utilizando la librería \textbf{OpenCV} (\texttt{cv2}) para cortar una 
+imagen original en distintos tipos de piezas de puzle, empleando también módulos estándar como \texttt{os}, \texttt{random}, \texttt{shutil} y 
+\texttt{json} dentro del entorno de Conda y gestionando el código en su propio repositorio de Git con su archivo \texttt{README.md}.
 
 El diseño se articula en cuatro variantes para abordar distintos niveles de complejidad al cortar la imagen, siguiendo este orden:
 
 \begin{enumerate}
-  \item \textbf{Cortes cuadrados en cuadrícula:} se busca que todas las piezas sean cuadrados del mismo tamaño. Primero se calcula el lado máximo posible por filas y columnas mediante división entera y se selecciona el menor valor con \texttt{min()} para que cada cuadrado encaje sin rebasar la imagen. Luego se calcula el área útil y se recorta el sobrante de forma centrada (dividiendo el excedente entre dos en cada eje) para evitar añadir bordes artificiales, recorriendo finalmente las filas y columnas para guardar cada pieza.
-  \item \textbf{Cortes rectangulares en cuadrícula:} en este modo cada pieza conserva su propio ancho y alto, calculados mediante división entera según el número de filas y columnas. Se recorta la imagen hasta el tamaño exacto que abarca la cuadrícula para eliminar los sobrantes en los bordes y se guarda cada rectángulo recorriendo las filas y columnas.
-  \item \textbf{Partición rectangular recursiva (distintos tamaños):} para prescindir de una cuadrícula fija y obtener piezas de dimensiones variadas, se implementó una función recursiva que toma un rectángulo, lo divide en dos y se aplica de forma reiterada sobre cada mitad. Con el fin de evitar piezas diminutas, bloques de gran tamaño sin segmentar o franjas muy delgadas, se definieron límites de tamaño (\texttt{TAM\_MIN} y \texttt{TAM\_MAX}) a partir del lado menor de la imagen, un rango para ubicar el corte (\texttt{CORTE\_MIN} y \texttt{CORTE\_MAX}), prioridad para dividir el lado más largo cuando supera en $1,25$ veces al otro y una parada aleatoria (\texttt{PROB\_PARAR}) tras el primer corte cuando el bloque ya no resulta grande. En cada ejecución se limpia la carpeta de salida, se almacenan las piezas recortadas y se traza una vista previa de los cortes sobre la imagen original.
-  \item \textbf{Rotación aleatoria y registro en JSON:} sobre las piezas obtenidas mediante partición recursiva se incorporó la rotación selectiva para incrementar la dificultad del puzle. Con una probabilidad \texttt{PROB\_GIRAR}, cada pieza puede rotarse $90^\circ$, $180^\circ$ o $270^\circ$ en sentido horario mediante \texttt{cv2.rotate} (o permanecer en $0^\circ$), considerando que al girar $90^\circ$ o $270^\circ$ se intercambian el ancho y el alto. Además, se genera un archivo \texttt{rotaciones.json} con el nombre de cada pieza, su ángulo, su origen y sus dimensiones originales y finales.
+  \item \textbf{Cortes cuadrados en cuadrícula:} se busca que todas las piezas sean cuadrados del mismo tamaño. Primero se calcula el lado máximo 
+  posible por filas y columnas mediante división entera y se selecciona el menor valor con \texttt{min()} para que cada cuadrado encaje sin rebasar 
+  la imagen. Luego se calcula el área útil y se recorta el sobrante de forma centrada (dividiendo el excedente entre dos en cada eje) para evitar 
+  añadir bordes artificiales, recorriendo finalmente las filas y columnas para guardar cada pieza.
+  \item \textbf{Cortes rectangulares en cuadrícula:} en este modo cada pieza conserva su propio ancho y alto, calculados mediante división entera 
+  según el número de filas y columnas. Se recorta la imagen hasta el tamaño exacto que abarca la cuadrícula para eliminar los sobrantes en los bordes 
+  y se guarda cada rectángulo recorriendo las filas y columnas.
+  \item \textbf{Partición rectangular recursiva (distintos tamaños):} para prescindir de una cuadrícula fija y obtener piezas de dimensiones variadas, 
+  se implementó una función recursiva que toma un rectángulo, lo divide en dos y se aplica de forma reiterada sobre cada mitad. Con el fin de evitar 
+  piezas diminutas, bloques de gran tamaño sin segmentar o franjas muy delgadas, se definieron límites de tamaño (\texttt{TAM\_MIN} y \texttt{TAM\_MAX}) 
+  a partir del lado menor de la imagen, un rango para ubicar el corte (\texttt{CORTE\_MIN} y \texttt{CORTE\_MAX}), prioridad para dividir el lado más 
+  largo cuando supera en $1,25$ veces al otro y una parada aleatoria (\texttt{PROB\_PARAR}) tras el primer corte cuando el bloque ya no resulta grande. 
+  En cada ejecución se limpia la carpeta de salida, se almacenan las piezas recortadas y se traza una vista previa de los cortes sobre la imagen original.
+  \item \textbf{Rotación aleatoria y registro en JSON:} sobre las piezas obtenidas mediante partición recursiva se incorporó la rotación selectiva para 
+  incrementar la dificultad del puzle. Con una probabilidad \texttt{PROB\_GIRAR}, cada pieza puede rotarse $90^\circ$, $180^\circ$ o $270^\circ$ en sentido 
+  horario mediante \texttt{cv2.rotate} (o permanecer en $0^\circ$), considerando que al girar $90^\circ$ o $270^\circ$ se intercambian el ancho y el alto. 
+  Además, se genera un archivo \texttt{rotaciones.json} con el nombre de cada pieza, su ángulo, su origen y sus dimensiones originales y finales.
 \end{enumerate}
 
 
