@@ -16,6 +16,22 @@
 \usepackage{graphicx} % Permite insertar y manipular imágenes en el documento.
 \usepackage{float} % Permite usar la opción [H] para fijar figuras en su posición exacta.
 % \usepackage[colorinlistoftodos]{todonotes} % Facilita añadir notas o tareas pendientes ("TODOs") en los márgenes del documento mientras trabajas.
+\usepackage{xcolor}
+\usepackage{listings}
+\renewcommand{\lstlistingname}{Listado}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!6},
+  rulecolor=\color{gray!35},
+  columns=flexible,
+  keepspaces=true,
+  showstringspaces=false,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+           {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {°}{{\textdegree}}1 {×}{{$\times$}}1
+}
 \usepackage[colorlinks=true, allcolors=blue]{hyperref} % Convierte las referencias, citas y el índice en enlaces clicables, y permite añadir enlaces a páginas web externas.
 \usepackage{booktabs} % 
 \usepackage{array}
@@ -502,32 +518,21 @@ Ante la acumulación de desviaciones críticas, se decidió descartar dicho repo
 una \textbf{implementación 100\,\% propia desde cero}, garantizando fidelidad matemática con el artículo original, claridad pedagógica 
 y un diseño limpio fácilmente generalizable a piezas rectangulares.
 
-\subsection{Generación de piezas de puzle: cuadrados, rectángulos, distintos tamaños y rotación}
-Para esta etapa del proyecto se desarrollaron scripts en \textbf{Python} utilizando la librería \textbf{OpenCV} (\texttt{cv2}) para cortar una 
-imagen original en distintos tipos de piezas de puzle, empleando también módulos estándar como \texttt{os}, \texttt{random}, \texttt{shutil} y 
-\texttt{json} dentro del entorno de Conda y gestionando el código en su propio repositorio de Git con su archivo \texttt{README.md}.
+\subsection{Módulo de generación de piezas (\texttt{generador\_piezas\_puzle})}
+\label{sec:impl_generadores}
 
-El diseño se articula en cuatro variantes para abordar distintos niveles de complejidad al cortar la imagen, siguiendo este orden:
+{\emergencystretch=3em\tolerance=1000
+Para construir bancos de prueba controlados con verdad de referencia (\textit{ground truth}) exacta, el paquete se apoya en un módulo compartido \texttt{visualizacion.py} (\texttt{dibujar\_cortes\_sobre\_imagen}, que superpone cajas, identificadores y dimensiones sobre la imagen original) y en cuatro generadores de complejidad creciente:
 
 \begin{enumerate}
-  \item \textbf{Cortes cuadrados en cuadrícula:} se busca que todas las piezas sean cuadrados del mismo tamaño. Primero se calcula el lado máximo 
-  posible por filas y columnas mediante división entera y se selecciona el menor valor con \texttt{min()} para que cada cuadrado encaje sin rebasar 
-  la imagen. Luego se calcula el área útil y se recorta el sobrante de forma centrada (dividiendo el excedente entre dos en cada eje) para evitar 
-  añadir bordes artificiales, recorriendo finalmente las filas y columnas para guardar cada pieza.
-  \item \textbf{Cortes rectangulares en cuadrícula:} en este modo cada pieza conserva su propio ancho y alto, calculados mediante división entera 
-  según el número de filas y columnas. Se recorta la imagen hasta el tamaño exacto que abarca la cuadrícula para eliminar los sobrantes en los bordes 
-  y se guarda cada rectángulo recorriendo las filas y columnas.
-  \item \textbf{Partición rectangular recursiva (distintos tamaños):} para prescindir de una cuadrícula fija y obtener piezas de dimensiones variadas, 
-  se implementó una función recursiva que toma un rectángulo, lo divide en dos y se aplica de forma reiterada sobre cada mitad. Con el fin de evitar 
-  piezas diminutas, bloques de gran tamaño sin segmentar o franjas muy delgadas, se definieron límites de tamaño (\texttt{TAM\_MIN} y \texttt{TAM\_MAX}) 
-  a partir del lado menor de la imagen, un rango para ubicar el corte (\texttt{CORTE\_MIN} y \texttt{CORTE\_MAX}), prioridad para dividir el lado más 
-  largo cuando supera en $1,25$ veces al otro y una parada aleatoria (\texttt{PROB\_PARAR}) tras el primer corte cuando el bloque ya no resulta grande. 
-  En cada ejecución se limpia la carpeta de salida, se almacenan las piezas recortadas y se traza una vista previa de los cortes sobre la imagen original.
-  \item \textbf{Rotación aleatoria y registro en JSON:} sobre las piezas obtenidas mediante partición recursiva se incorporó la rotación selectiva para 
-  incrementar la dificultad del puzle. Con una probabilidad \texttt{PROB\_GIRAR}, cada pieza puede rotarse $90^\circ$, $180^\circ$ o $270^\circ$ en sentido 
-  horario mediante \texttt{cv2.rotate} (o permanecer en $0^\circ$), considerando que al girar $90^\circ$ o $270^\circ$ se intercambian el ancho y el alto. 
-  Además, se genera un archivo \texttt{rotaciones.json} con el nombre de cada pieza, su ángulo, su origen y sus dimensiones originales y finales.
+    \item \texttt{generador\_cuadradas.py} (\textbf{cuadrícula cuadrada}): dada una rejilla $n_{\text{filas}} \times n_{\text{columnas}}$, calcula el lado uniforme mediante $\min(\lfloor H / n_{\text{filas}} \rfloor, \lfloor W / n_{\text{columnas}} \rfloor)$ para ajustar todas las piezas sin rebasar la imagen. Por defecto aplica un recorte centrado del excedente (evitando rellenos artificiales), con opción de redimensionado mediante \texttt{redimensionar=True}.
+    \item \texttt{generador\_rectangulares\_uniforme.py} (\textbf{cuadrícula rectangular}): calcula de forma independiente el ancho y el alto uniformes según $n_{\text{filas}}$ y $n_{\text{columnas}}$, recorta el sobrante marginal y exporta cada pieza indexada por fila y columna.
+    \item \texttt{generador\_rectangulares\_guillotina.py} (\textbf{partición recursiva guillotina y rotación}): sustituye la cuadrícula fija por divisiones binarias recursivas controladas mediante límites dinámicos de tamaño (\texttt{tam\_min} y \texttt{tam\_max}), un rango relativo de corte (\texttt{CORTE\_MIN}, \texttt{CORTE\_MAX}), prioridad al eje mayor cuando supera en $1{,}25$ veces al menor y parada aleatoria (\texttt{PROB\_PARAR}) tras el primer corte, evitando piezas diminutas o franjas extremas.
+
+    Sobre este generador se integra la \textbf{rotación discreta y trazabilidad en JSON}: con \texttt{aplicar\_rotacion} y el parámetro \texttt{prob\_girar}, cada pieza puede girarse $90^\circ$, $180^\circ$ o $270^\circ$ en sentido horario (intercambiando ancho y alto en giros ortogonales) y queda registrada en \texttt{rotaciones.json} con su ángulo, origen $(x, y)$ y dimensiones originales y guardadas. Aunque el resolvedor no se extendió a piezas rotadas por limitaciones de tiempo, esta funcionalidad queda lista para futuros desarrollos.
+    \item \texttt{generador\_rectangulares\_no\_guillotina.py} (\textbf{partición no-guillotina en molinillo}): la función \texttt{generar\_puzle\_no\_guillotina} garantiza en el nivel raíz una partición en espiral de 5 rectángulos (\textit{pinwheel}, sin cortes pasantes de extremo a extremo), exigiendo al menos $3 \cdot \texttt{tam\_min}$ por lado. Opcionalmente subdivide los 5 bloques combinando nuevos molinillos (\texttt{prob\_molinillo = 0.55}) y cortes rectos, heredando el soporte de rotación y registro \texttt{rotaciones.json}.
 \end{enumerate}
+}
 
 
 \subsection{Implementación del resolvedor original (\texttt{modules}) y utilidades (\texttt{utils})}
@@ -584,59 +589,90 @@ Todo el flujo extendido se acompaña de los cuadernos didácticos \texttt{notebo
 \label{sec:experimentacion}
 % =======================================================
 
-\subsection{Pruebas de cuadrados, rectángulos, distintos tamaños y rotación}
-Se ejecutaron pruebas de los distintos modos de corte en ese mismo orden empleando \texttt{leon.png} para los recortes cuadrados, rectangulares y con rotación, y para la partición rectangular de distintos tamaños, verificando visualmente los resultados y el registro generado:
+\subsection{Pruebas de generación de piezas: cuadrados, rectángulos, distintos tamaños, no-guillotina y rotación}
 
+Se ejecutaron pruebas sistemáticas de los distintos modos de corte sobre la imagen \texttt{leon.png} ($612 \times 408$ px), verificando visualmente los recortes, las vistas previas anotadas y el registro generado:
+
+{\emergencystretch=1.5em
 \begin{enumerate}
-  \item \textbf{Cuadrados ($4 \times 4$):} las piezas resultan cuadradas e iguales entre sí, y el recorte centrado mantiene la imagen bien encuadrada sin rellenos adicionales (Figura~\ref{fig:exp_cuadradas}).
-  \item \textbf{Rectángulos ($3 \times 3$):} las piezas se ajustan mejor a las proporciones de la imagen al contar con ancho y alto propios tras descartar los bordes sobrantes (Figura~\ref{fig:exp_rectangulares}).
-  \item \textbf{Rectángulos de distintos tamaños:} con \texttt{PROP\_MIN = 0.15}, \texttt{PISO\_MIN = 60}, \texttt{PROP\_MAX = 0.35}, \texttt{CORTE\_MIN = 0.3}, \texttt{CORTE\_MAX = 0.7} y \texttt{PROB\_PARAR = 0.10} se obtienen piezas de tamaños variados sin cortes pegados a los bordes ni regiones extremas (Figuras~\ref{fig:exp_vista_previa} y~\ref{fig:exp_rect_aleatorias}).
-  \item \textbf{Rotación:} con \texttt{PROB\_GIRAR = 0.40} se generan piezas rotadas y sin rotar, quedando registrado en \texttt{rotaciones.json} el ángulo de cada una junto con sus medidas (Figuras~\ref{fig:exp_rotadas} y~\ref{fig:exp_json}).
+  \item \textbf{Cuadrados ($4 \times 4$):} se obtienen $16$ piezas cuadradas iguales de $102 \times 102$ px; el recorte centrado conserva el motivo principal bien encuadrado en $408 \times 408$ px sin añadir bordes ni rellenos artificiales (Figura~\ref{fig:exp_cuadradas}).
+  \item \textbf{Rectángulos uniformes ($3 \times 3$):} cada una de las $9$ piezas mide $204 \times 136$ px, ajustándose a la relación de aspecto de la imagen original ($612 \times 408$ px) sin recortes laterales significativos (Figura~\ref{fig:exp_rectangulares}).
+  \item \textbf{Rectángulos guillotina de distintos tamaños:} con \texttt{seed = 42}, \texttt{PROP\_MIN = 0.15}, \texttt{PISO\_MIN = 60}, \texttt{PROP\_MAX = 0.35}, \texttt{CORTE\_MIN = 0.3}, \texttt{CORTE\_MAX = 0.7} y \texttt{PROB\_PARAR = 0.10} (límites efectivos entre $61$ y $142$ px) se generan $37$ piezas de tamaños variados cubriendo el $100\,\%$ de la imagen sin cortes pegados a los bordes ni franjas extremas (Figura~\ref{fig:exp_vista_previa_guil}).
+  \item \textbf{Partición no-guillotina en molinillo:} con \texttt{seed = 42} y los mismos límites de tamaño base, se obtienen $35$ piezas estructuradas alrededor de un molinillo central (piezas \texttt{4}, \texttt{12}, \texttt{15}, \texttt{24}, \texttt{26}, \texttt{34}, etc.), verificando que ninguna línea recta atraviesa la imagen completa (Figura~\ref{fig:exp_vista_previa_ng}).
+  \item \textbf{Rotación discreta y trazabilidad JSON:} activando \texttt{PROB\_GIRAR = 0.40} sobre las $37$ piezas guillotina, se obtienen piezas giradas $90^\circ$, $180^\circ$ y $270^\circ$ junto a piezas sin rotar ($0^\circ$), comprobando el intercambio de ancho y alto en los giros ortogonales (Figura~\ref{fig:exp_rotadas}) y su registro completo en \texttt{rotaciones.json} (Listado~\ref{lst:rotaciones_json}).
 \end{enumerate}
+}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.55\linewidth]{figuras/piezas_cuadradas.png}
-  \caption{Piezas cuadradas de tamaño uniforme tras el recorte centrado.}
+  \includegraphics[width=0.92\linewidth]{img/generadores/piezas_cuadradas.png}
+  \caption{Generación de $16$ piezas cuadradas uniformes ($4 \times 4$, $102\times 102$ px) tras recorte centrado sobre \texttt{leon.png}.}
   \label{fig:exp_cuadradas}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.55\linewidth]{figuras/piezas_rectangulares.png}
-  \caption{Piezas rectangulares en cuadrícula $3 \times 3$.}
+  \includegraphics[width=0.92\linewidth]{img/generadores/piezas_rectangulares.png}
+  \caption{Generación de $9$ piezas rectangulares uniformes en cuadrícula $3 \times 3$ ($204\times 136$ px).}
   \label{fig:exp_rectangulares}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.55\linewidth]{figuras/vista_previa_piezas.png}
-  \caption{Vista previa de los cortes de partición recursiva sobre la imagen original.}
-  \label{fig:exp_vista_previa}
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{img/generadores/vista_previa_guillotina.png}
+    \caption{Partición recursiva guillotina ($37$ piezas) sobre \texttt{leon.png}.}
+    \label{fig:exp_vista_previa_guil}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{img/generadores/vista_previa_no_guillotina.png}
+    \caption{Partición no-guillotina en molinillo ($35$ piezas) sobre \texttt{leon.png}.}
+    \label{fig:exp_vista_previa_ng}
+  \end{minipage}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.55\linewidth]{figuras/piezas_rectangulares_aleatorias.png}
-  \caption{Piezas rectangulares de distintos tamaños generadas por recursión.}
-  \label{fig:exp_rect_aleatorias}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.55\linewidth]{figuras/piezas_aleatorias_rotadas.png}
-  \caption{Piezas de distintos tamaños con rotación aleatoria aplicada.}
+  \includegraphics[width=0.90\linewidth]{img/generadores/piezas_aleatorias_rotadas.png}
+  \caption{Muestra de $12$ piezas rectangulares de distintos tamaños tras aplicar rotación aleatoria (\texttt{prob\_girar = 0.40}).}
   \label{fig:exp_rotadas}
 \end{figure}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.55\linewidth]{figuras/json_piezas_rotadas.png}
-  \caption{Registro de giros y dimensiones guardado en \texttt{rotaciones.json}.}
-  \label{fig:exp_json}
-\end{figure}
+\clearpage
+\begin{lstlisting}[caption={Fragmento real de \texttt{rotaciones.json} generado sobre \texttt{leon.png} (\texttt{seed=42}, \texttt{prob\_girar=0.40}).},label={lst:rotaciones_json}]
+[
+  {
+    "pieza": "pieza_0.png", "angulo_grados": 0,
+    "origen_x": 0, "origen_y": 0,
+    "ancho_original": 120, "alto_original": 92,
+    "ancho_guardado": 120, "alto_guardado": 92
+  },
+  {
+    "pieza": "pieza_1.png", "angulo_grados": 270,
+    "origen_x": 0, "origen_y": 92,
+    "ancho_original": 120, "alto_original": 70,
+    "ancho_guardado": 70, "alto_guardado": 120
+  },
+  {
+    "pieza": "pieza_2.png", "angulo_grados": 270,
+    "origen_x": 120, "origen_y": 0,
+    "ancho_original": 82, "alto_original": 101,
+    "ancho_guardado": 101, "alto_guardado": 82
+  },
+  {
+    "pieza": "pieza_3.png", "angulo_grados": 180,
+    "origen_x": 120, "origen_y": 101,
+    "ancho_original": 82, "alto_original": 61,
+    "ancho_guardado": 82, "alto_guardado": 61
+  }, 
+  ...
+]
+\end{lstlisting}
 
-Como conclusión de estas pruebas, las cuadrículas fijas resultan sencillas y ordenadas, pero producen piezas uniformes; la partición recursiva con parámetros de control aporta mayor variedad conservando tamaños manejables, y la rotación con \texttt{rotaciones.json} incrementa la dificultad sin perder la trazabilidad de cada pieza.
+Como conclusión de estas pruebas, las cuadrículas fijas resultan sencillas y ordenadas, pero limitan el problema a tamaños homogéneos; la partición guillotina recursiva aporta variedad dimensional controlable; el generador no-guillotina introduce configuraciones en molinillo más exigentes para el motor geométrico; y la rotación con registro en \texttt{rotaciones.json} incrementa la complejidad del banco de piezas sin perder la trazabilidad del \textit{ground truth}.
 
 \clearpage
 
