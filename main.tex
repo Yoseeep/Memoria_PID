@@ -1295,22 +1295,185 @@ De forma complementaria, la carpeta \texttt{notebooks/} reúne versiones didáct
 y su extensión) pensadas para explorar internamente cada módulo paso a paso.
 
 % =======================================================
-\section{Uso de IA en este trabajo} Se pueden utilizar herramientas de IA en cualquier fase y con cualquier alcance. Su uso no está limitado, pero debéis \textbf{declararlo con claridad y ser capaces de explicar y defender las decisiones, la teoría, el código y los resultados del trabajo.} 
-\label{sec:ia}
+%\section{Uso de IA en este trabajo} 
+%\label{sec:ia}
 % =======================================================
 
-Se deben incluir los siguientes puntos:
+%Se deben incluir los siguientes puntos:
+
+%\begin{itemize}
+%    \item \textbf{Herramientas usadas:} servicio, modelo o agente concreto, forma de acceso y tipo de cuenta (personal o proporcionada por la universidad; gratuita o de pago).
+%    \item \textbf{Objetivo:} aprendizaje de la teoría, búsqueda de fuentes, elección del método, desarrollo o depuración del código, datos y experimentos, análisis de resultados, figuras y documentación. Se deben señalar los archivos o apartados afectados. Si se partió de un repositorio, hay que citarlo y distinguir su contenido de las aportaciones propias y de las realizadas con ayuda de IA.
+%    \item \textbf{Verificación de las respuestas:} las respuestas dadas por una herramienta IA, no deben tomarse como verdades absolutas. Las consultas deben hacerse solicitando que la respuesta se fundamente en fuentes fiables o realizar comprobaciones sobre las respuestas obtenidas. Se deben aportar fuentes consultadas, pruebas del código, revisión de las imágenes y comprobación de los resultados. Se debe mencionar cualquier error relevante que se detecte y corrija.
+%    \item \textbf{Datos y permisos}: declaración de imágenes, datos personales, material de terceros, código del repositorio o partes del trabajo que se introdujeron en la IA y bajo qué permiso o licencia se utilizaron. Identificación  del material sintético o modificado con IA que forme parte de la entrega.
+%    \item \textbf{Trazabilidad:} Incluir dos o tres ejemplos representativos de instrucciones dadas a la IA, resumiendo qué respuesta se aprovechó, qué se cambió o descartó. Si el uso fue amplio, añadid un registro breve en un anexo o en el repositorio, sin necesidad de entregar el historial completo de conversaciones.
+%\end{itemize}
+%
+%
+% En la defensa, cualquier integrante del grupo deberá poder explicar las partes esenciales del trabajo, con independencia de cómo se hayan desarrollado.
+
+% =======================================================
+\section{Uso de IA en este trabajo}
+\label{sec:ia}
+% =======================================================
+% Durante el desarrollo del proyecto se han empleado herramientas basadas en Inteligencia Artificial (IA) como apoyo en distintas fases del trabajo. Todas las 
+% salidas generadas han sido revisadas, contrastadas y validadas por el equipo antes de su incorporación al código o a la memoria. 
+% 
+% \subsection{Herramientas utilizadas y condiciones de acceso}
+% 
+% En el Cuadro~\ref{tab:herramientas-ia} se detallan los servicios, modelos concretos, vías de acceso y modalidades de cuenta utilizados a lo largo del proyecto.
+% 
+% \begin{table}[htbp]
+%     \centering
+%     \caption{Resumen de herramientas de Inteligencia Artificial empleadas en el proyecto.}
+%     \label{tab:herramientas-ia}
+%     \small
+%     \begin{tabular}{p{2.3cm} p{3.1cm} p{2.6cm} p{3.4cm}}
+%         \toprule
+%         \textbf{Servicio / Entorno} & \textbf{Modelo / Agente concreto} & \textbf{Forma de acceso} & \textbf{Tipo de cuenta} \\
+%         \midrule
+%         ChatGPT (OpenAI) & \textbf{GPT-4 Luna} & Interfaz web & \textbf{Personal gratuita} \\
+%         Gemini(Google) & \textbf{Gemini-4 Hidrogen y Neon} & Interfaz web y aplicación & \textbf{Universidad gratuita} \\
+%         \textit{GitHub Copilot} & \textbf{Automático} & Como extensión del IDE: autocompletado y chat & \textbf{Personal gratuita vinculada con la Universidad de Sevilla} \\
+%         \bottomrule
+%     \end{tabular}
+% \end{table}
+% 
+% \subsection{Objetivos, alcance y delimitación de autoría}
+% 
+% El desarrollo técnico parte del repositorio de código abierto \textbf{[COMPLETAR: nombre del repositorio, autor(es), enlace y referencia bibliográfica \cite{...}]}, que implementa el enfoque base de Pomeranz et al.~\cite{pomeranz}. A continuación se delimita la procedencia de los componentes del proyecto:
+% 
+% \begin{itemize}
+%     \item \textbf{Contenido heredado del repositorio base:} Estructura inicial del proyecto e implementación de partida del algoritmo de Pomeranz et al. (\texttt{\textbf{[COMPLETAR: archivos/carpetas heredados, p. ej., src/base/...]}}).
+%     \item \textbf{Aportaciones propias del equipo:} Formulación conceptual de la nueva métrica para penalizar discontinuidades en los bordes mediante promediado y factores de escala, diseño metodológico de los experimentos, especificación del cuaderno (\textit{notebook}) base de evaluación, selección y validación de los fallos del código original, interpretación de resultados y redacción técnica del contenido de la memoria.
+%     \item \textbf{Aportaciones realizadas con asistencia de IA:} Apoyo en el filtrado bibliográfico, desglose matemático del artículo base, auditoría preliminar del código heredado, exploración de casos límite de la métrica propuesta, generación adaptada de cuadernos de \textit{benchmarks} y \textit{scripts} de gráficas, y revisión estilística y maquetación en \LaTeX{}.
+% \end{itemize}
+% 
+% Por fases del proyecto, el alcance específico y los archivos o apartados afectados fueron los siguientes:
+% 
+% \begin{itemize}
+%     \item \textbf{Búsqueda y filtrado bibliográfico (Sección~\textbf{[COMPLETAR: p. ej., 2]}):} Se utilizaron modelos de lenguaje para identificar líneas de investigación y terminología inicial. Tras realizar búsquedas en portales científicos (\textbf{[COMPLETAR: p. ej., IEEE Xplore, Google Scholar, arXiv]}), se exportaron títulos y \textit{abstracts} para sintetizar las técnicas principales y estimar su afinidad con el problema planteado, así como para localizar repositorios con implementaciones prácticas.
+%     
+%     \item \textbf{Aprendizaje teórico y análisis matemático (Sección~\textbf{[COMPLETAR: p. ej., 3]}):} Se recurrió a Gemini para profundizar en las expresiones matemáticas de Pomeranz et al.~\cite{pomeranz}, analizando el comportamiento de la transformación exponencial frente a formulaciones lineales, el efecto de la normalización adaptativa mediante el primer cuartil ($Q_{0{,}25}$) y la influencia del exponente exterior $q$ en la dispersión de las disimilitudes y en los promedios del \textit{placer}.
+%     
+%     \item \textbf{Auditoría y depuración del código base (\texttt{\textbf{[COMPLETAR: ficheros auditados y corregidos]}}):} Se aplicó un flujo en tres etapas: (1) elaboración con ChatGPT de una instrucción estructurada para documentar el funcionamiento y las dependencias del repositorio base; (2) ejecución de dicha auditoría con \textit{OpenCode} y posterior contraste restringido exclusivamente a los informes de auditoría frente al artículo de Pomeranz et al.~\cite{pomeranz} para listar posibles discrepancias; y (3) verificación manual del código fuente apoyada en Gemini para clarificar los aspectos ambiguos y confirmar las desviaciones reales respecto al modelo teórico.
+%     
+%     \item \textbf{Elección del método, experimentos y figuras (Secciones~\textbf{[COMPLETAR]} y archivos \texttt{\textbf{[COMPLETAR: p. ej., notebooks/benchmark\_*.ipynb, scripts/plot\_*.py]}}):} Partiendo del diseño propio de la métrica, se utilizó la IA para examinar casos límite y refinar su expresión matemática. En la fase experimental, el equipo definió un cuaderno base con estructura estandarizada de directorios y exportación automática a ficheros \texttt{CSV}. Posteriormente, se empleó la IA para adaptar dicho cuaderno a las distintas variantes paramétricas y generar el código de las gráficas comparativas a partir de los \texttt{CSV} e imágenes generados.
+%     
+%     \item \textbf{Documentación y maquetación (Memoria completa, especialmente Secciones~\textbf{[COMPLETAR]}):} Se consultaron propuestas de estructuración para exponer los resultados experimentales. Sobre la redacción original elaborada por el equipo, se utilizó la IA para mejorar la fluidez lingüística y convertir bloques de texto y tablas a formato \LaTeX{}.
+% \end{itemize}
+% 
+% \subsection{Verificación de respuestas y corrección de errores}
+% 
+% Ninguna respuesta proporcionada por las herramientas de IA se aceptó sin contrastación previa. Las verificaciones aplicadas en cada ámbito fueron las siguientes:
+% 
+% \begin{itemize}
+%     \item \textbf{Fuentes y teoría:} Las recomendaciones bibliográficas y explicaciones matemáticas se contrastaron directamente frente al texto y las ecuaciones originales de Pomeranz et al.~\cite{pomeranz} y las fuentes primarias consultadas (\textbf{[COMPLETAR: citar fuentes clave o indicar p. ej., \cite{...}]}).
+%     \item \textbf{Código y experimentos:} Cada fragmento modificado o cuaderno adaptado se sometió a inspección línea por línea y a pruebas de ejecución controlada (\textbf{[COMPLETAR: indicar tipo de pruebas, p. ej., pruebas unitarias, casos sintéticos conocidos, comprobación de invariantes o ejecución en un subconjunto de prueba]}).
+%     \item \textbf{Resultados e imágenes:} Los valores agregados en las gráficas se verificaron manualmente frente a los ficheros \texttt{CSV} exportados. Asimismo, se inspeccionaron visualmente las imágenes reconstruidas, las figuras generadas y el documento PDF compilado, ajustando manualmente márgenes, tablas y ubicación de flotantes.
+% \end{itemize}
+% 
+% \noindent\textbf{Errores relevantes detectados y corregidos:} Durante la validación se identificaron y subsanaron las siguientes imprecisiones generadas por la IA:
+% \begin{itemize}
+%     \item \textbf{[COMPLETAR: describir 1 o 2 errores concretos detectados en la auditoría, en el código de benchmarks, en las fórmulas o en las gráficas. Ejemplo orientativo: «En la auditoría automatizada mediante OpenCode, el modelo señaló como errónea la normalización en el fichero X al confundir el orden de los índices; tras revisar el código y la Ecuación (Y) de Pomeranz et al., se descartó ese falso positivo».]}
+%     \item \textbf{[COMPLETAR: segundo error relevante corregido, p. ej., un fallo en un script de gráfica, una métrica mal agregada, una cita inexistente o un cálculo erróneo en un caso límite.]}
+% \end{itemize}
+% 
+% \subsection{Datos introducidos, permisos y material generado o modificado}
+% 
+% \begin{itemize}
+%     \item \textbf{Material introducido en las herramientas de IA y licencias:} Se proporcionaron a los modelos: (a) títulos y \textit{abstracts} de artículos científicos accesibles públicamente en \textbf{[COMPLETAR: bases de datos/portales]} únicamente con fines de estudio y cribado académico; (b) extractos y ecuaciones del artículo de Pomeranz et al.~\cite{pomeranz} para análisis teórico privado; (c) el código fuente del repositorio base \textbf{[COMPLETAR: nombre]}, utilizado conforme a su licencia \textbf{[COMPLETAR: p. ej., MIT / Apache 2.0 / GPLv3 / especificar permiso]}; y (d) código propio, estructuras de directorios y resultados numéricos en formato \texttt{CSV} generados por el equipo.
+%     \item \textbf{Datos personales e imágenes de terceros:} No se han introducido datos de carácter personal en ninguna herramienta de IA. Respecto a las imágenes del conjunto de datos \textbf{[COMPLETAR: indicar si NO se subieron imágenes de los datasets a las IA, o si se subieron, especificar de qué dataset proceden y bajo qué licencia/permiso se emplean]}.
+%     \item \textbf{Identificación de material sintético o modificado con IA en la entrega:} No se incluyen imágenes sintéticas generadas por IA en la memoria ni en los experimentos \textbf{[COMPLETAR: confirmar o modificar si hubiera algún diagrama generado con IA]}. El material asistido o modificado con IA presente en la entrega se limita a: (a) las variantes de los cuadernos de \textit{benchmarks} y los \textit{scripts} de generación de gráficas (\texttt{\textbf{[COMPLETAR: rutas/archivos]}}), revisados y validados por el equipo; y (b) el pulido estilístico y el formateo a \LaTeX{} de la memoria.
+% \end{itemize}
+% 
+% \subsection{Trazabilidad y ejemplos representativos}
+% 
+% Dado que el empleo de estas herramientas ha abarcado varias fases del proyecto, se incluye un registro resumido de las sesiones más relevantes en \textbf{[COMPLETAR: el Anexo~X de esta memoria / el archivo \texttt{docs/registro\_ia.md} del repositorio del proyecto]}. A modo ilustrativo, se recogen a continuación tres interacciones representativas:
+% 
+% \begin{enumerate}
+%     \item \textbf{Auditoría del código base y contraste con el artículo original (ChatGPT, \textit{OpenCode} y Gemini):}
+%     \begin{itemize}
+%         \item \textit{Instrucción representativa:} «\textbf{[COMPLETAR: resumir o transcribir el prompt clave utilizado, p. ej., ``A partir únicamente de los documentos de auditoría adjuntos, compáralos con las ecuaciones y el algoritmo descritos en Pomeranz et al. y lista las posibles discrepancias entre la implementación y el artículo'']}».
+%         \item \textit{Respuesta aprovechada:} Se aprovechó el mapeo de dependencias entre módulos y la localización inicial de discrepancias reales en \textbf{[COMPLETAR: indicar qué fallo real sí se confirmó]}.
+%         \item \textit{Cambios o descartes:} Se descartaron \textbf{[COMPLETAR: p. ej., falsos positivos / explicaciones imprecisas sobre X]} tras revisar manualmente el código fuente y contrastar los detalles ambiguos con Gemini y el artículo original.
+%     \end{itemize}
+% 
+%     \item \textbf{Adaptación de cuadernos de \textit{benchmarks} y generación de gráficas (\textbf{[COMPLETAR: modelo usado]}):}
+%     \begin{itemize}
+%         \item \textit{Instrucción representativa:} «\textbf{[COMPLETAR: p. ej., ``Tomando como referencia la estructura de carpetas y el formato CSV del notebook base adjunto, adapta el código para evaluar la variante X manteniendo el esquema de exportación y genera el script para representar la comparativa de métricas'']}».
+%         \item \textit{Respuesta aprovechada:} Se reutilizó la plantilla del bucle de evaluación, la lectura automática de ficheros \texttt{CSV} y la estructura base de las gráficas con \texttt{matplotlib}/\texttt{seaborn} \textbf{[COMPLETAR: librería real usada]}.
+%         \item \textit{Cambios o descartes:} Se modificaron manualmente \textbf{[COMPLETAR: p. ej., la función de cálculo de la métrica Y, las escalas/leyendas de los ejes o rutas incorrectas]} y se descartó \textbf{[COMPLETAR: p. ej., código redundante o métricas no solicitadas]}.
+%     \end{itemize}
+% 
+%     \item \textbf{Análisis matemático de la formulación y contraste de casos límite (Gemini):}
+%     \begin{itemize}
+%         \item \textit{Instrucción representativa:} «\textbf{[COMPLETAR: p. ej., ``Analiza cómo afecta el exponente q y la normalización con el cuartil Q\_0,25 a la dispersión de disimilitudes en el modelo de Pomeranz et al., y evalúa posibles casos límite si penalizamos las discontinuidades en los bordes mediante...'']}».
+%         \item \textit{Respuesta aprovechada:} Se aprovechó la intuición matemática sobre la sensibilidad de la transformación exponencial frente a variaciones de $q$ y la identificación de casos límite en \textbf{[COMPLETAR: p. ej., bordes homogéneos o división por valores próximos a cero]}.
+%         \item \textit{Cambios o descartes:} Se descartó \textbf{[COMPLETAR: p. ej., una reformulación alternativa propuesta por el modelo que no respetaba el criterio deseado]} y se verificó algebraicamente y empíricamente la formulación final adoptada.
+%     \end{itemize}
+% \end{enumerate}
+
+
+
+En el desarrollo de este trabajo se han utilizado herramientas de Inteligencia Artificial como apoyo técnico, metodológico y editorial. Su empleo se ha realizado bajo supervisión continua, verificando manualmente cada resultado y manteniendo el control sobre las decisiones de diseño, la implementación del código, el análisis experimental y la redacción final. A continuación se detalla su uso siguiendo los criterios establecidos:
 
 \begin{itemize}
-    \item \textbf{Herramientas usadas:} servicio, modelo o agente concreto, forma de acceso y tipo de cuenta (personal o proporcionada por la universidad; gratuita o de pago).
-    \item \textbf{Objetivo:} aprendizaje de la teoría, búsqueda de fuentes, elección del método, desarrollo o depuración del código, datos y experimentos, análisis de resultados, figuras y documentación. Se deben señalar los archivos o apartados afectados. Si se partió de un repositorio, hay que citarlo y distinguir su contenido de las aportaciones propias y de las realizadas con ayuda de IA.
-    \item \textbf{Verificación de las respuestas:} las respuestas dadas por una herramienta IA, no deben tomarse como verdades absolutas. Las consultas deben hacerse solicitando que la respuesta se fundamente en fuentes fiables o realizar comprobaciones sobre las respuestas obtenidas. Se deben aportar fuentes consultadas, pruebas del código, revisión de las imágenes y comprobación de los resultados. Se debe mencionar cualquier error relevante que se detecte y corrija.
-    \item \textbf{Datos y permisos}: declaración de imágenes, datos personales, material de terceros, código del repositorio o partes del trabajo que se introdujeron en la IA y bajo qué permiso o licencia se utilizaron. Identificación  del material sintético o modificado con IA que forme parte de la entrega.
-    \item \textbf{Trazabilidad:} Incluir dos o tres ejemplos representativos de instrucciones dadas a la IA, resumiendo qué respuesta se aprovechó, qué se cambió o descartó. Si el uso fue amplio, añadid un registro breve en un anexo o en el repositorio, sin necesidad de entregar el historial completo de conversaciones.
+    \item \textbf{Herramientas usadas:}
+    \begin{itemize}
+        \item \textbf{Gemini (Google):} acceso mediante interfaz web y aplicación de escritorio con cuenta personal/universitaria (versión gratuita con límites flexibles). Fue la herramienta principal para comprender los fundamentos teóricos y matemáticos del artículo base, aclarar explicaciones ambiguas derivadas de la auditoría de código, generar borradores de cuadernos Jupyter (\texttt{.ipynb}), crear scripts de visualización y asistir en la maquetación en \LaTeX.
+        \item \textbf{ChatGPT (OpenAI):} acceso mediante interfaz web con cuenta personal gratuita. Se empleó exclusivamente para redactar \textit{prompts} extensos y detallados a partir de objetivos concretos, así como alternativa de consulta cuando las explicaciones puramente textuales de otros modelos no resultaban suficientes, aprovechando su capacidad para generar respuestas extensas acompañadas de esquemas o gráficas explicativas.
+        \item \textbf{Claude (Anthropic):} acceso mediante interfaz web con cuenta personal de pago. Se utilizó específicamente como apoyo en la elaboración de la presentación final del proyecto, destacando en la generación de una plantilla base estructurada sobre la que desarrollar las diapositivas.
+        \item \textbf{OpenCode:} agente ejecutado en entorno local conectado mediante \textit{plugins} de API gratuitos, utilizado para analizar la estructura completa del repositorio descargado y generar informes detallados sobre su arquitectura, dependencias y funcionamiento.
+        \item \textbf{GitHub Copilot:} integrado como extensión en el IDE con plan gratuito de cuenta personal vinculado a la cuenta de estudiante. Se empleó para autocompletado de código y consultas mediante chat, agilizando la escritura durante el desarrollo.
+    \end{itemize}
+
+    \item \textbf{Objetivo:}
+    \begin{itemize}
+        \item \textit{Aprendizaje de la teoría y búsqueda de fuentes:} consulta inicial sobre las distintas ramas y líneas de investigación dentro de la materia para obtener una visión general antes de escoger una técnica concreta (surgiendo posteriormente la reconstrucción de puzles durante el avance del trabajo); filtrado de títulos y \textit{abstracts} de artículos científicos para evaluar su afinidad con nuestro enfoque; localización tanto de repositorios prácticos como de la página web con el banco de imágenes empleado por los autores del artículo base; y comprensión detallada de las fórmulas de Pomeranz et al.~\cite{articulopomeranz} (como el efecto de la transformación exponencial, la normalización adaptativa por cuartil $Q_{0{,}25}$ o el exponente exterior $q$).
+        \item \textit{Distinción respecto al repositorio base y aportaciones propias:} se descargó localmente el repositorio público \texttt{JulienNonin/jigsaw-puzzle-solver}~\cite{nonin_repo} como punto de partida exploratorio. Mediante OpenCode se generó un informe extenso sobre su arquitectura interna, dependencias entre módulos y técnicas implementadas; posteriormente, dicho informe fue contrastado mediante IA frente al artículo original de Pomeranz et al.~\cite{articulopomeranz} para detectar desviaciones teóricas. Al comprobar que la implementación presentaba diferencias sustanciales respecto al \textit{paper} y no se ajustaba a lo esperado, se descartó por completo su estructura y \textbf{se desarrolló una implementación propia desde cero} (\texttt{preliminar.py}, \texttt{placer.py}, \texttt{segmenter.py} y \texttt{shifter.py}), apoyándonos en la IA como asistente de programación pero sin tomar como base el diseño del repositorio anterior. Asimismo, son aportaciones íntegramente propias el esquema \textit{multi-start}, los modelos híbridos competitivos, el preprocesado de contraste en el canal $Y$ y la penalización logarítmica acotada $\phi(x_{ij})$ por discontinuidad de borde.
+        \item \textit{Experimentación, figuras y documentación:} creación paso a paso de un conjunto de cuadernos de evaluación en nuestro repositorio~\cite{nuestrorepo} (como \texttt{benchmark\_contraste.ipynb} \\ o \texttt{evaluacion\_final\_v2.ipynb}, entre otros) reutilizando una estructura estandarizada de carpetas y ficheros \texttt{CSV}, generación de gráficas comparativas con \texttt{matplotlib}, maquetación en \LaTeX{} de la memoria y diseño de la plantilla de la presentación final.
+    \end{itemize}
+
+    \item \textbf{Verificación de las respuestas:}
+    \begin{itemize}
+        \item \textit{Fuentes y comprobaciones de código:} ninguna salida generada por IA se tomó como verdad absoluta. Todas las explicaciones algorítmicas se contrastaron directamente con el artículo original de Pomeranz et al.~\cite{articulopomeranz} y se validaron mediante inspección línea a línea del repositorio y pruebas unitarias sobre nuestros módulos Python.
+        \item \textit{Revisión de imágenes y resultados:} se inspeccionaron visualmente todas las imágenes reconstruidas (\texttt{.png}), las métricas almacenadas en los ficheros \texttt{CSV} (\textit{Neighbor Accuracy} y \textit{Direct Accuracy}) y el PDF compilado tras cada cambio de formato.
+        \item \textit{Errores relevantes detectados y corregidos:}
+        \begin{enumerate}
+            \item En el informe comparativo entre el repositorio de referencia y el artículo original, algunas explicaciones iniciales de la IA sobre las desviaciones detectadas resultaban ambiguas; nos apoyamos en Gemini para desglosarlas en profundidad y comprobamos manualmente en el código fuente cada discrepancia real frente al \textit{paper} antes de descartar dicho código y construir nuestra propia versión desde cero.
+            \item Al generar nuevos cuadernos de \textit{benchmark}, detectamos que el modelo alteraba en ocasiones la firma o lógica de funciones ya validadas (como el ajuste de contraste o el retorno del \textit{solver}), por lo que descartamos esas modificaciones y exigimos mantener intactos \texttt{preliminar.py} y \texttt{segmenter.py}.
+            \item En la fase de redacción y maquetación de la memoria, detectamos que al transformar nuestros borradores a formato \LaTeX{} el modelo tendía a combinar o mezclar conclusiones pertenecientes a otros apartados experimentales pese a que el texto original era correcto, además de deslizar alguna interpretación imprecisa en el análisis de los resultados; todas estas secciones fueron revisadas y corregidas manualmente antes de su integración definitiva.
+        \end{enumerate}
+    \end{itemize}
+
+    \item \textbf{Datos y permisos:}
+    \begin{itemize}
+        \item \textit{Código y material introducido:} se analizó localmente el código del repositorio público \texttt{JulienNonin/jigsaw-puzzle-solver}~\cite{nonin_repo} (alojado en GitHub sin archivo de licencia explícito, por lo que su uso se limitó estrictamente a la inspección estática y el estudio comparativo, sin copiar ni redistribuir fragmentos en nuestra entrega), además de emplear módulos Python propios y tablas agregadas en formato \texttt{CSV}. No se introdujeron datos personales, privados ni sujetos a confidencialidad en ninguna herramienta de IA.
+        \item \textit{Imágenes:} las pruebas se ejecutaron localmente utilizando dos fuentes sin datos personales: por un lado, imágenes libres de derechos obtenidas de Unsplash~\cite{unsplash} (como \texttt{ladrillo.png}, \texttt{casa.png}, \texttt{cubos.png}, \texttt{arquitectura.png}, \texttt{nevada.png} y \texttt{barco.png}); por otro, el conjunto de imágenes del banco de pruebas oficial de Pomeranz et al.~\cite{articulopomeranz}, además de imágenes sintéticas generadas mediante OpenCV~\cite{bradski2000} y NumPy.
+        \item \textit{Identificación de material asistido por IA:} forman parte de la entrega los scripts de generación de gráficas y celdas auxiliares de carga/exportación de \texttt{CSV} dentro de los cuadernos \texttt{.ipynb} (revisados y adaptados por nosotros), el refinamiento estilístico y de maquetación \LaTeX{} en la memoria, y la plantilla estructural inicial de la presentación.
+    \end{itemize}
+
+    \item \textbf{Trazabilidad:} A modo ilustrativo, se resumen tres interacciones representativas del flujo de trabajo seguido:
+    \begin{enumerate}
+        \item \textbf{Análisis estructural del repositorio de referencia y contraste con el artículo base:}
+        \begin{itemize}
+            \item \textit{Instrucción:} se redactó con ChatGPT un \textit{prompt} detallado solicitando a OpenCode un informe técnico explicado ``para un principiante'' sobre la arquitectura, módulos, dependencias y técnicas implementadas en el repositorio descargado \texttt{JulienNonin/jigsaw-puzzle-solver}~\cite{nonin_repo}. Posteriormente, a partir de dicho informe, se consultó a Gemini cuáles eran los principales errores o desviaciones respecto al artículo de Pomeranz et al.~\cite{articulopomeranz} y en qué archivos o funciones concretas se localizaban.
+            \item \textit{Resultado:} se obtuvo un diagnóstico localizado de fallos y diferencias teóricas que nos sirvió de guía para inspeccionar manualmente el código fuente del repositorio y verificar por nosotros mismos si cada afirmación de la IA era correcta o no; tras confirmar dichas discrepancias, decidimos descartar esa base y desarrollar nuestra implementación propia desde cero.
+        \end{itemize}
+        \item \textbf{Automatización de cuadernos de \textit{benchmark} y gráficas:}
+        \begin{itemize}
+            \item \textit{Instrucción:} se solicitó generar cuadernos Jupyter siguiendo nuestra estructura estandarizada de carpetas, recorte de rejilla y exportación a \texttt{CSV}, imponiendo la restricción de no alterar \texttt{preliminar.py} ni \texttt{segmenter.py}.
+            \item \textit{Resultado:} se aprovechó el código repetitivo de lectura de \texttt{CSV}, tablas resumen y generación de gráficas comparativas con \texttt{matplotlib}; se descartaron las propuestas iniciales que simplificaban el experimento o modificaban la interfaz de nuestros módulos.
+        \end{itemize}
+        \item \textbf{Comprensión teórica y mejora de redacción académica en \LaTeX:}
+        \begin{itemize}
+            \item \textit{Instrucción:} se consultó a Gemini (y puntualmente a ChatGPT cuando se requerían esquemas visuales adicionales) para analizar el efecto matemático de los parámetros del modelo; posteriormente, tras redactar manualmente nuestras propias conclusiones experimentales, se solicitó a la IA mejorar su estilo académico y adaptarlas a formato \LaTeX.
+            \item \textit{Resultado:} se aprovechó la explicación conceptual, la mejora estilística del texto y la maquetación de cuadros comparativos; se corrigieron manualmente los fragmentos donde el modelo mezclaba conclusiones entre distintos apartados o introducía matices imprecisos respecto a los datos reales de nuestros \texttt{CSV}.
+        \end{itemize}
+    \end{enumerate}
 \end{itemize}
 
-
- En la defensa, cualquier integrante del grupo deberá poder explicar las partes esenciales del trabajo, con independencia de cómo se hayan desarrollado.
 
 % =======================================================
 \section{Conclusiones}
@@ -1393,8 +1556,6 @@ Se debe justificar el trabajo realizado por cada componente del grupo, indicando
 
 \nocite{*}
 \printbibliography[title={Referencias}]
-
-Ejemplo de citación \cite{articulopomeranz} y referencias \cite{nuestrorepo}.
 
 
 \section{Apéndice}
