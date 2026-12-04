@@ -1,7 +1,7 @@
 \documentclass[a4paper]{article}
 
 %% Language and font encodings
-\usepackage[spanish]{babel} % Adapta el documento al español (por ejemplo, cambia "Table of Contents" por "Índice") y gestiona la separación correcta de palabras al final de línea.
+\usepackage[spanish,es-nodecimaldot]{babel} % Adapta el documento al español (por ejemplo, cambia "Table of Contents" por "Índice") y gestiona la separación correcta de palabras al final de línea.
 \AtBeginDocument{\chardef\%=`\%}
 \usepackage[utf8]{inputenc} % Permite escribir directamente caracteres con tildes, la "ñ" o diéresis sin tener que usar comandos especiales.
 \usepackage[T1]{fontenc} % Asegura que los caracteres acentuados se codifiquen correctamente en el archivo PDF final, permitiendo que se puedan copiar y pegar sin problemas.
@@ -209,10 +209,10 @@ los mejores emparejamientos, las disimilitudes se transforman en puntuaciones de
 normalizada por fila con el primer cuartil:
 
 \begin{equation}
-    C(x_i, x_j, R) = \exp\!\left( -\frac{D_{p,q}(x_i, x_j, R)}{Q_{0{,}25}(i, R)} \right), \qquad C(x_i, x_i, R) = 0,
+    C(x_i, x_j, R) = \exp\!\left( -\frac{D_{p,q}(x_i, x_j, R)}{Q_{0.25}(i, R)} \right), \qquad C(x_i, x_i, R) = 0,
     \label{eq:compatibilidad_cuartil}
 \end{equation}
-donde $Q_{0{,}25}(i, R)$ es el primer cuartil (percentil $25$) del conjunto de disimilitudes $\{D_{p,q}(x_i, x_m, R) \mid m \neq i\}$. De este modo, si un candidato alcanza el primer cuartil de disimilitud ($D_{p,q} = Q_{0{,}25}$), su compatibilidad se fija en $e^{-1} \approx 0{,}368$ independientemente del contraste o la textura de la región.
+donde $Q_{0.25}(i, R)$ es el primer cuartil (percentil $25$) del conjunto de disimilitudes $\{D_{p,q}(x_i, x_m, R) \mid m \neq i\}$. De este modo, si un candidato alcanza el primer cuartil de disimilitud ($D_{p,q} = Q_{0.25}$), su compatibilidad se fija en $e^{-1} \approx 0.368$ independientemente del contraste o la textura de la región.
 
 
 \subsubsection{Relaciones de máxima confianza recíproca: \textit{Best Buddies}}
@@ -339,7 +339,7 @@ la suma de diferencias predictivas elevadas a $p$ se divide entre la longitud co
 \end{equation}
 con $p = 3/10$ y $q/p = 5/24$. Nótese que, cuando todas las piezas son cuadrados de lado constante ($L_i = L_j = L = K$ y $\text{off}_i = \text{off}_j = 0$), 
 la expresión~\eqref{eq:disimilitud_segmento} se reduce exactamente a $D_{\text{seg}}(x_i, x_j, R, 0, 0, K) = K^{-q/p} D_{p,q}(x_i, x_j, R)$; dado que el 
-factor $K^{-q/p}$ es idéntico en toda la matriz de disimilitud, se cancela al normalizar por el primer cuartil $Q_{0{,}25}(i, R)$ (Apéndice~\ref{invarianteCompatibilidad}), 
+factor $K^{-q/p}$ es idéntico en toda la matriz de disimilitud, se cancela al normalizar por el primer cuartil $Q_{0.25}(i, R)$ (Apéndice~\ref{invarianteCompatibilidad}), 
 preservando la equivalencia matemática con el modelo original.
 
 Durante la fase preliminar, al evaluar una pareja de piezas $(x_i, x_j)$ en un par de direcciones opuestas $(R, R_{\text{op}})$ cuyas 
@@ -358,7 +358,7 @@ Con dicho desplazamiento óptimo se evalúa la disimilitud segmental mínima ent
 invirtiéndose los papeles cuando $L_i > L_j$. Gracias a la simetría 
 $D_{\text{seg}}(x_i, x_j, R, \text{off}_i, \text{off}_j, L) = D_{\text{seg}}(x_j, x_i, R_{\text{op}}, \text{off}_j, \text{off}_i, L)$, 
 basta recorrer las direcciones $R \in \{\text{right}, \text{bottom}\}$ y asignar por simetría $D^*_{p,q}(x_j, x_i, R_{\text{op}}) = D^*_{p,q}(x_i, x_j, R)$, 
-reduciendo a la mitad el coste de la fase preliminar. A partir de las disimilitudes óptimas $D^*_{p,q}(x_i, x_j, R)$ se obtiene el primer cuartil $Q_{0{,}25}(i, R)$ 
+reduciendo a la mitad el coste de la fase preliminar. A partir de las disimilitudes óptimas $D^*_{p,q}(x_i, x_j, R)$ se obtiene el primer cuartil $Q_{0.25}(i, R)$ 
 de cada fila $\{D^*_{p,q}(x_i, x_m, R) \mid m \neq i\}$ y la matriz de compatibilidad preliminar conforme a~\eqref{eq:compatibilidad_cuartil}.
 
 Posteriormente, durante la colocación física en el tablero, una pieza ya ubicada $x_i$ y una pieza candidata $x_j$ que se tocan en la dirección $R$ 
@@ -368,8 +368,8 @@ sobre el subtramo compartido exacto mediante el promedio simétrico de las compa
 \begin{equation}
 \begin{split}
     C_{\text{seg}}(x_i, x_j, R, \text{off}_i, \text{off}_j, L_{\text{c}}) = \frac{1}{2} \Biggl[
-    &\exp\!\left( -\frac{D_{\text{seg}}(x_i, x_j, R, \text{off}_i, \text{off}_j, L_{\text{c}})}{Q_{0{,}25}(i, R)} \right) \\
-    + &\exp\!\left( -\frac{D_{\text{seg}}(x_i, x_j, R, \text{off}_i, \text{off}_j, L_{\text{c}})}{Q_{0{,}25}(j, R_{\text{op}})} \right) \Biggr].
+    &\exp\!\left( -\frac{D_{\text{seg}}(x_i, x_j, R, \text{off}_i, \text{off}_j, L_{\text{c}})}{Q_{0.25}(i, R)} \right) \\
+    + &\exp\!\left( -\frac{D_{\text{seg}}(x_i, x_j, R, \text{off}_i, \text{off}_j, L_{\text{c}})}{Q_{0.25}(j, R_{\text{op}})} \right) \Biggr].
     \label{eq:compatibilidad_simetrica_seg}
 \end{split}
 \end{equation}
@@ -527,7 +527,7 @@ Para construir bancos de prueba controlados con verdad de referencia (\textit{gr
 \begin{enumerate}
     \item \texttt{generador\_cuadradas.py} (\textbf{cuadrícula cuadrada}): dada una rejilla $n_{\text{filas}} \times n_{\text{columnas}}$, calcula el lado uniforme mediante $\min(\lfloor H / n_{\text{filas}} \rfloor, \lfloor W / n_{\text{columnas}} \rfloor)$ para ajustar todas las piezas sin rebasar la imagen. Por defecto aplica un recorte centrado del excedente (evitando rellenos artificiales), con opción de redimensionado mediante \texttt{redimensionar=True}.
     \item \texttt{generador\_rectangulares\_uniforme.py} (\textbf{cuadrícula rectangular}): calcula de forma independiente el ancho y el alto uniformes según $n_{\text{filas}}$ y $n_{\text{columnas}}$, recorta el sobrante marginal y exporta cada pieza indexada por fila y columna.
-    \item \texttt{generador\_rectangulares\_guillotina.py} (\textbf{partición recursiva guillotina y rotación}): sustituye la cuadrícula fija por divisiones binarias recursivas controladas mediante límites dinámicos de tamaño (\texttt{tam\_min} y \texttt{tam\_max}), un rango relativo de corte (\texttt{CORTE\_MIN}, \texttt{CORTE\_MAX}), prioridad al eje mayor cuando supera en $1{,}25$ veces al menor y parada aleatoria (\texttt{PROB\_PARAR}) tras el primer corte, evitando piezas diminutas o franjas extremas.
+    \item \texttt{generador\_rectangulares\_guillotina.py} (\textbf{partición recursiva guillotina y rotación}): sustituye la cuadrícula fija por divisiones binarias recursivas controladas mediante límites dinámicos de tamaño (\texttt{tam\_min} y \texttt{tam\_max}), un rango relativo de corte (\texttt{CORTE\_MIN}, \texttt{CORTE\_MAX}), prioridad al eje mayor cuando supera en $1.25$ veces al menor y parada aleatoria (\texttt{PROB\_PARAR}) tras el primer corte, evitando piezas diminutas o franjas extremas.
 
     Sobre este generador se integra la \textbf{rotación discreta y trazabilidad en JSON}: con \texttt{aplicar\_rotacion} y el parámetro \texttt{prob\_girar}, cada pieza puede girarse $90^\circ$, $180^\circ$ o $270^\circ$ en sentido horario (intercambiando ancho y alto en giros ortogonales) y queda registrada en \texttt{rotaciones.json} con su ángulo, origen $(x, y)$ y dimensiones originales y guardadas. Aunque el resolvedor no se extendió a piezas rotadas por limitaciones de tiempo, esta funcionalidad queda lista para futuros desarrollos.
     \item \texttt{generador\_rectangulares\_no\_guillotina.py} (\textbf{partición no-guillotina en molinillo}): la función \texttt{generar\_puzle\_no\_guillotina} garantiza en el nivel raíz una partición en espiral de 5 rectángulos (\textit{pinwheel}, sin cortes pasantes de extremo a extremo), exigiendo al menos $3 \cdot \texttt{tam\_min}$ por lado. Opcionalmente subdivide los 5 bloques combinando nuevos molinillos (\texttt{prob\_molinillo = 0.55}) y cortes rectos, heredando el soporte de rotación y registro \texttt{rotaciones.json}.
@@ -751,19 +751,19 @@ En la Fase 1 se ha procesado un conjunto de 4 imágenes representativas de disti
     \textbf{Imagen original} & \centering\arraybackslash \textbf{Sensibilidad al contraste y a la semilla} \\[4pt]
     \toprule
     \includegraphics[width=\linewidth]{img/casa_lago.png} \newline
-    \footnotesize \textbf{Casa Lago} ($\text{std}=81{,}2$) &
+    \footnotesize \textbf{Casa Lago} ($\text{std}=81.2$) &
     \includegraphics[width=\linewidth]{img/contraste/contraste_casa_lago.png} \\[6pt]
 
     \includegraphics[width=\linewidth]{img/ladrillo.png} \newline
-    \footnotesize \textbf{Celosía de ladrillos} ($\text{std}=56{,}7$) &
+    \footnotesize \textbf{Celosía de ladrillos} ($\text{std}=56.7$) &
     \includegraphics[width=\linewidth]{img/contraste/contraste_ladrillo.png} \\[6pt]
 
     \includegraphics[width=\linewidth]{img/nevada.png} \newline
-    \footnotesize \textbf{Nevada} ($\text{std}=39{,}4$) &
+    \footnotesize \textbf{Nevada} ($\text{std}=39.4$) &
     \includegraphics[width=\linewidth]{img/contraste/contraste_nevada.png} \\[6pt]
 
     \includegraphics[width=\linewidth]{img/barco.png} \newline
-    \footnotesize \textbf{Barco} ($\text{std}=64{,}1$) &
+    \footnotesize \textbf{Barco} ($\text{std}=64.1$) &
     \includegraphics[width=\linewidth]{img/contraste/contraste_barco.png} \\
     \bottomrule
   \end{tabular}
@@ -790,21 +790,21 @@ Para confirmar si incrementar el contraste sobre la imagen original mejora de fo
     \toprule
     \textbf{Imagen} & \textbf{Cuadrícula} & \shortstack{\textbf{Alto contraste}\\\textbf{(\%)}} & \shortstack{\textbf{Original}\\\textbf{(\%)}} & \shortstack{\textbf{Diferencia}\\\textbf{(Alto $-$ Original)}} \\
     \midrule
-    \texttt{arquitectura.png} & $20\times 20$ & $53{,}42$ & $44{,}08$ & $+9{,}34$ \\
-                              & $25\times 25$ & $68{,}58$ & $59{,}00$ & $+9{,}58$ \\
-                              & $30\times 30$ & $61{,}95$ & $65{,}69$ & $-3{,}74$ \\
+    \texttt{arquitectura.png} & $20\times 20$ & $53.42$ & $44.08$ & $+9.34$ \\
+                              & $25\times 25$ & $68.58$ & $59.00$ & $+9.58$ \\
+                              & $30\times 30$ & $61.95$ & $65.69$ & $-3.74$ \\
     \midrule
-    \texttt{casa.png}         & $20\times 20$ & $95{,}13$ & $94{,}21$ & $+0{,}92$ \\
-                              & $25\times 25$ & $83{,}92$ & $54{,}67$ & $+29{,}25$ \\
-                              & $30\times 30$ & $89{,}48$ & $87{,}64$ & $+1{,}84$ \\
+    \texttt{casa.png}         & $20\times 20$ & $95.13$ & $94.21$ & $+0.92$ \\
+                              & $25\times 25$ & $83.92$ & $54.67$ & $+29.25$ \\
+                              & $30\times 30$ & $89.48$ & $87.64$ & $+1.84$ \\
     \midrule
-    \texttt{cubos.png}        & $20\times 20$ & $86{,}05$ & $74{,}74$ & $+11{,}31$ \\
-                              & $25\times 25$ & $69{,}17$ & $76{,}42$ & $-7{,}25$ \\
-                              & $30\times 30$ & $43{,}85$ & $44{,}48$ & $-0{,}63$ \\
+    \texttt{cubos.png}        & $20\times 20$ & $86.05$ & $74.74$ & $+11.31$ \\
+                              & $25\times 25$ & $69.17$ & $76.42$ & $-7.25$ \\
+                              & $30\times 30$ & $43.85$ & $44.48$ & $-0.63$ \\
     \midrule
-    \texttt{puente.png}       & $20\times 20$ & $100{,}00$ & $94{,}47$ & $+5{,}53$ \\
-                              & $25\times 25$ & $100{,}00$ & $100{,}00$ & $0{,}00$ \\
-                              & $30\times 30$ & $94{,}94$ & $95{,}23$ & $-0{,}29$ \\
+    \texttt{puente.png}       & $20\times 20$ & $100.00$ & $94.47$ & $+5.53$ \\
+                              & $25\times 25$ & $100.00$ & $100.00$ & $0.00$ \\
+                              & $30\times 30$ & $94.94$ & $95.23$ & $-0.29$ \\
     \bottomrule
   \end{tabular}
   }%
@@ -812,7 +812,7 @@ Para confirmar si incrementar el contraste sobre la imagen original mejora de fo
   \label{tab:contraste_fase2}
 \end{table}
 
-Como se observa, aumentar el contraste mejora la precisión de vecindad (NA) en la mayoría de configuraciones de $20\times 20$ y $25\times 25$ (destacando ganancias de $+29{,}25\,\%$ en \texttt{casa.png} y $+11{,}31\,\%$ en \texttt{cubos.png}). Sin embargo, en tableros de $30\times 30$ ---o cuando los percentiles extremos del histograma original ya ocupan casi todo el rango dinámico $[0, 255]$, como ocurre en \texttt{arquitectura.png} o \texttt{cubos.png}--- el ajuste automático limita el factor a $\alpha = 1{,}0$ para evitar la saturación (\textit{clipping}), de modo que las variaciones observadas en dichas imágenes responden únicamente al redondeo de cuantización en enteros de $8$ bits durante la conversión de espacios de color (\texttt{BGR} $\rightarrow$ \texttt{YCrCb} $\rightarrow$ \texttt{BGR}) y no a una ganancia real de contraste. Este fenómeno evidencia la elevada sensibilidad de los algoritmos de ensamblaje voraz (\textit{greedy}) frente a perturbaciones imperceptibles de $\pm 1$ nivel de intensidad: al amplificarse estas microdiferencias mediante la norma fraccionaria ($p = 3/10$), se alteran los desempates en la selección de enlaces \textit{Best Buddy} y se desencadenan trayectorias de reconstrucción distintas en las etapas sucesivas del \textit{placer} y el \textit{shifter}.
+Como se observa, aumentar el contraste mejora la precisión de vecindad (NA) en la mayoría de configuraciones de $20\times 20$ y $25\times 25$ (destacando ganancias de $+29.25\,\%$ en \texttt{casa.png} y $+11.31\,\%$ en \texttt{cubos.png}). Sin embargo, en tableros de $30\times 30$ ---o cuando los percentiles extremos del histograma original ya ocupan casi todo el rango dinámico $[0, 255]$, como ocurre en \texttt{arquitectura.png} o \texttt{cubos.png}--- el ajuste automático limita el factor a $\alpha = 1.0$ para evitar la saturación (\textit{clipping}), de modo que las variaciones observadas en dichas imágenes responden únicamente al redondeo de cuantización en enteros de $8$ bits durante la conversión de espacios de color (\texttt{BGR} $\rightarrow$ \texttt{YCrCb} $\rightarrow$ \texttt{BGR}) y no a una ganancia real de contraste. Este fenómeno evidencia la elevada sensibilidad de los algoritmos de ensamblaje voraz (\textit{greedy}) frente a perturbaciones imperceptibles de $\pm 1$ nivel de intensidad: al amplificarse estas microdiferencias mediante la norma fraccionaria ($p = 3/10$), se alteran los desempates en la selección de enlaces \textit{Best Buddy} y se desencadenan trayectorias de reconstrucción distintas en las etapas sucesivas del \textit{placer} y el \textit{shifter}.
 
 \subsubsection{Fase 3}
 
@@ -840,21 +840,21 @@ De las tres fases experimentales se extraen dos conclusiones técnicas para el d
 
 El elemento central del \textit{solver} es la métrica de compatibilidad predictiva, que estima la probabilidad de adyacencia entre dos piezas a partir de la extrapolación lineal de sus bordes. A partir de estas puntuaciones se construye la matriz de \textit{best buddies}, que identifica las parejas con reciprocidad máxima. Durante el ensamblaje, el \textit{placer} guía el crecimiento del tablero evaluando cada candidato mediante una tupla jerárquica: existencia de enlaces \textit{best buddies}, número total de \textit{best buddies} simultáneos y compatibilidad media con los vecinos ya colocados.
 
-El objetivo de este experimento es analizar cómo influyen distintas formulaciones de la matriz de compatibilidad en el rendimiento final del \textit{solver}. Dado que las variantes evaluadas (disimilitud bruta $-D$, normalización por cuartil $-D/Q_{0{,}25}$, compresión exponencial directa $\exp(-D)$, compresión exponencial normalizada $\exp(-D/Q_{0{,}25})$ y variación del exponente $q$) son transformaciones estrictamente monótonas de la disimilitud por fila, el orden relativo de los vecinos no varía y la matriz de \textit{best buddies} permanece prácticamente inalterada. De este modo, el experimento aísla específicamente el impacto que tiene la escala y no linealidad de la compatibilidad sobre las decisiones de desempate y promediado del \textit{placer}.
+El objetivo de este experimento es analizar cómo influyen distintas formulaciones de la matriz de compatibilidad en el rendimiento final del \textit{solver}. Dado que las variantes evaluadas (disimilitud bruta $-D$, normalización por cuartil $-D/Q_{0.25}$, compresión exponencial directa $\exp(-D)$, compresión exponencial normalizada $\exp(-D/Q_{0.25})$ y variación del exponente $q$) son transformaciones estrictamente monótonas de la disimilitud por fila, el orden relativo de los vecinos no varía y la matriz de \textit{best buddies} permanece prácticamente inalterada. De este modo, el experimento aísla específicamente el impacto que tiene la escala y no linealidad de la compatibilidad sobre las decisiones de desempate y promediado del \textit{placer}.
 
 \subsubsection{Normalización y transformación exponencial de la compatibilidad}
 
-En esta primera fase se evalúa el efecto de eliminar la normalización adaptativa por cuartil ($Q_{0{,}25}$) y la función exponencial frente a la formulación original de Pomeranz et al. ($\text{CM} = \exp(-D/Q_{0{,}25})$) sobre rejillas de $15\times 15$, $20\times 20$ y $25\times 25$.
+En esta primera fase se evalúa el efecto de eliminar la normalización adaptativa por cuartil ($Q_{0.25}$) y la función exponencial frente a la formulación original de Pomeranz et al. ($\text{CM} = \exp(-D/Q_{0.25})$) sobre rejillas de $15\times 15$, $20\times 20$ y $25\times 25$.
 
 \paragraph{Disimilitud directa ($\text{CM} = -D$).}
-Esta variante evalúa directamente la diferencia negativa entre los bordes de dos piezas, eliminando tanto la normalización por el primer cuartil ($Q_{0{,}25}$) como la transformación exponencial de la métrica original. De este modo, todas las parejas de piezas se comparan bajo una escala absoluta y uniforme, sin contextualizar la dificultad de emparejamiento de cada borde.
+Esta variante evalúa directamente la diferencia negativa entre los bordes de dos piezas, eliminando tanto la normalización por el primer cuartil ($Q_{0.25}$) como la transformación exponencial de la métrica original. De este modo, todas las parejas de piezas se comparan bajo una escala absoluta y uniforme, sin contextualizar la dificultad de emparejamiento de cada borde.
 
-En la formulación original, dividir entre $Q_{0{,}25}$ desempeña un papel regulador clave. Supóngase dos piezas cuyas listas de candidatos presentan rangos de disimilitud muy distintos: la primera en el intervalo $[0, 30]$ con $Q_{0{,}25} = 10$, y la segunda en $[30, 100]$ con $Q_{0{,}25} = 50$. Al normalizar por su respectivo cuartil, un candidato con $D = 10$ en la primera pieza y otro con $D = 50$ en la segunda obtienen exactamente la misma compatibilidad ($\exp(-1) \approx 0{,}368$). Por el contrario, al utilizar directamente $\text{CM} = -D$, cualquier candidato de la primera pieza ($-D \in [-30, 0]$) tendrá siempre mayor puntuación que cualquiera de la segunda ($-D \in [-100, -30]$), haciendo que el \textit{placer} priorice sistemáticamente las regiones lisas o de bajo gradiente frente a las zonas con textura.
+En la formulación original, dividir entre $Q_{0.25}$ desempeña un papel regulador clave. Supóngase dos piezas cuyas listas de candidatos presentan rangos de disimilitud muy distintos: la primera en el intervalo $[0, 30]$ con $Q_{0.25} = 10$, y la segunda en $[30, 100]$ con $Q_{0.25} = 50$. Al normalizar por su respectivo cuartil, un candidato con $D = 10$ en la primera pieza y otro con $D = 50$ en la segunda obtienen exactamente la misma compatibilidad ($\exp(-1) \approx 0.368$). Por el contrario, al utilizar directamente $\text{CM} = -D$, cualquier candidato de la primera pieza ($-D \in [-30, 0]$) tendrá siempre mayor puntuación que cualquiera de la segunda ($-D \in [-100, -30]$), haciendo que el \textit{placer} priorice sistemáticamente las regiones lisas o de bajo gradiente frente a las zonas con textura.
 
-\paragraph{Normalización lineal por cuartil ($\text{CM} = -D / Q_{0{,}25}$).}
-Esta variante conserva la normalización por el primer cuartil de la métrica original, pero elimina la transformación exponencial. Gracias al divisor $Q_{0{,}25}$, permite comparar de forma relativa la compatibilidad entre distintas piezas con independencia de sus rangos absolutos de disimilitud, evitando que las regiones lisas dominen sistemáticamente el proceso de ensamblaje.
+\paragraph{Normalización lineal por cuartil ($\text{CM} = -D / Q_{0.25}$).}
+Esta variante conserva la normalización por el primer cuartil de la métrica original, pero elimina la transformación exponencial. Gracias al divisor $Q_{0.25}$, permite comparar de forma relativa la compatibilidad entre distintas piezas con independencia de sus rangos absolutos de disimilitud, evitando que las regiones lisas dominen sistemáticamente el proceso de ensamblaje.
 
-A pesar de mantener el mismo orden por fila que la formulación original, esta métrica produce resultados distintos debido al cálculo de la compatibilidad media en el \textit{placer} cuando un hueco tiene varios vecinos ya colocados. Supóngase dos candidatos con dos vecinos adyacentes: el candidato A presenta cocientes $D/Q_{0{,}25}$ iguales a $0{,}1$ y $3{,}5$, mientras que el candidato B presenta $1{,}4$ en ambos bordes. La compatibilidad media resultante en cada caso se recoge en el Cuadro~\ref{tab:ejemplo_lineal_exp}.
+A pesar de mantener el mismo orden por fila que la formulación original, esta métrica produce resultados distintos debido al cálculo de la compatibilidad media en el \textit{placer} cuando un hueco tiene varios vecinos ya colocados. Supóngase dos candidatos con dos vecinos adyacentes: el candidato A presenta cocientes $D/Q_{0.25}$ iguales a $0.1$ y $3.5$, mientras que el candidato B presenta $1.4$ en ambos bordes. La compatibilidad media resultante en cada caso se recoge en el Cuadro~\ref{tab:ejemplo_lineal_exp}.
 
 \begin{table}[htbp]
     \centering
@@ -863,8 +863,8 @@ A pesar de mantener el mismo orden por fila que la formulación original, esta m
         \toprule
         \textbf{Método} & \textbf{Puntuación candidato A} & \textbf{Puntuación candidato B} & \textbf{Ganador} \\
         \midrule
-        \textbf{Lineal} ($-D/Q_{0{,}25}$) & $\dfrac{-0{,}1 - 3{,}5}{2} = -1{,}80$ & $\dfrac{-1{,}4 - 1{,}4}{2} = -1{,}40$ & B (desempate engañoso) \\[8pt]
-        \textbf{Exponencial} ($\exp(-D/Q_{0{,}25})$) & $\dfrac{e^{-0{,}1} + e^{-3{,}5}}{2} \approx 0{,}467$ & $\dfrac{e^{-1{,}4} + e^{-1{,}4}}{2} \approx 0{,}247$ & A \\
+        \textbf{Lineal} ($-D/Q_{0.25}$) & $\dfrac{-0.1 - 3.5}{2} = -1.80$ & $\dfrac{-1.4 - 1.4}{2} = -1.40$ & B (desempate engañoso) \\[8pt]
+        \textbf{Exponencial} ($\exp(-D/Q_{0.25})$) & $\dfrac{e^{-0.1} + e^{-3.5}}{2} \approx 0.467$ & $\dfrac{e^{-1.4} + e^{-1.4}}{2} \approx 0.247$ & A \\
         \bottomrule
     \end{tabular}
     }%
@@ -872,29 +872,29 @@ A pesar de mantener el mismo orden por fila que la formulación original, esta m
     \label{tab:ejemplo_lineal_exp}
 \end{table}
 
-Este comportamiento se debe a que la transformación exponencial es no lineal y comprime las puntuaciones en el intervalo $(0, 1]$, por lo que el promedio de las compatibilidades no equivale a transformar el promedio de las disimilitudes. En el ejemplo, la formulación lineal penaliza de forma proporcional la discrepancia aislada ($3{,}5$) y prioriza al candidato B por mantener un ajuste equilibrado en todos sus lados; en cambio, la función exponencial satura el castigo de ese borde extremo cerca de cero y premia el encaje casi exacto ($0{,}1$) del otro vecino. Evaluar ambas variantes permite comprobar empíricamente si conviene tolerar discontinuidades locales en un borde o exigir consistencia uniforme entre todos los vecinos.
+Este comportamiento se debe a que la transformación exponencial es no lineal y comprime las puntuaciones en el intervalo $(0, 1]$, por lo que el promedio de las compatibilidades no equivale a transformar el promedio de las disimilitudes. En el ejemplo, la formulación lineal penaliza de forma proporcional la discrepancia aislada ($3.5$) y prioriza al candidato B por mantener un ajuste equilibrado en todos sus lados; en cambio, la función exponencial satura el castigo de ese borde extremo cerca de cero y premia el encaje casi exacto ($0.1$) del otro vecino. Evaluar ambas variantes permite comprobar empíricamente si conviene tolerar discontinuidades locales en un borde o exigir consistencia uniforme entre todos los vecinos.
 
 \paragraph{Disimilitud exponencial ($\text{CM} = \exp(-D)$).}
-Esta variante aplica la transformación exponencial directamente sobre la disimilitud bruta, comprimiendo las puntuaciones en el intervalo $(0, 1]$ sin normalizar previamente por el primer cuartil ($Q_{0{,}25}$). De este modo, se acentúa la discriminación entre disimilitudes muy próximas a cero y se acota el castigo de las diferencias elevadas, evitando que discrepancias extremas en un borde penalicen sin límite la media del candidato.
+Esta variante aplica la transformación exponencial directamente sobre la disimilitud bruta, comprimiendo las puntuaciones en el intervalo $(0, 1]$ sin normalizar previamente por el primer cuartil ($Q_{0.25}$). De este modo, se acentúa la discriminación entre disimilitudes muy próximas a cero y se acota el castigo de las diferencias elevadas, evitando que discrepancias extremas en un borde penalicen sin límite la media del candidato.
 
-Sin embargo, al prescindir del divisor $Q_{0{,}25}$, la escala absoluta de la disimilitud condiciona el orden de ensamblaje del \textit{placer}. De forma análoga a la disimilitud directa ($\text{CM} = -D$), cualquier borde perteneciente a una región lisa con bajo gradiente (como un cielo despejado o una superficie nevada) presenta distancias $D$ muy pequeñas y obtiene puntuaciones próximas a $1$, muy superiores a las de una zona con estructura o detalle donde las distancias absolutas son mayores. Como consecuencia, las regiones lisas y homogéneas dominan las primeras etapas del ensamblaje con independencia de su contexto relativo, aumentando el riesgo de propagar falsos emparejamientos cuando dichas zonas ocupan una fracción extensa de la imagen.
+Sin embargo, al prescindir del divisor $Q_{0.25}$, la escala absoluta de la disimilitud condiciona el orden de ensamblaje del \textit{placer}. De forma análoga a la disimilitud directa ($\text{CM} = -D$), cualquier borde perteneciente a una región lisa con bajo gradiente (como un cielo despejado o una superficie nevada) presenta distancias $D$ muy pequeñas y obtiene puntuaciones próximas a $1$, muy superiores a las de una zona con estructura o detalle donde las distancias absolutas son mayores. Como consecuencia, las regiones lisas y homogéneas dominan las primeras etapas del ensamblaje con independencia de su contexto relativo, aumentando el riesgo de propagar falsos emparejamientos cuando dichas zonas ocupan una fracción extensa de la imagen.
 \paragraph{Resultados y análisis de la Fase 1.}
 En la Figura~\ref{fig:comparativa_variante_compatibilidad} se muestran los resultados obtenidos para las distintas formulaciones evaluadas.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.95\textwidth]{img/disimilitud/comparativa_variante_compatibilidad.png}
-    \caption{Comparativa de rendimiento entre las distintas formulaciones de la matriz de compatibilidad ($-D$, $-D/Q_{0{,}25}$, $\exp(-D)$ y $\exp(-D/Q_{0{,}25})$) en rejillas de $15\times 15$, $20\times 20$ y $25\times 25$.}
+    \caption{Comparativa de rendimiento entre las distintas formulaciones de la matriz de compatibilidad ($-D$, $-D/Q_{0.25}$, $\exp(-D)$ y $\exp(-D/Q_{0.25})$) en rejillas de $15\times 15$, $20\times 20$ y $25\times 25$.}
     \label{fig:comparativa_variante_compatibilidad}
 \end{figure}
 
-Los resultados experimentales muestran que la variante $\exp(-D)$ sin normalización por cuartil alcanza una precisión de vecindad (NA) superior al resto de formulaciones evaluadas, incluida la métrica original $\exp(-D/Q_{0{,}25})$. Este comportamiento sugiere que, al combinar la compresión exponencial con la escala absoluta de disimilitud, los candidatos con bordes casi idénticos obtienen puntuaciones muy destacadas frente al resto, facilitando que el \textit{placer} consolide primero los emparejamientos más seguros y reduzca la propagación de errores en zonas conflictivas. Verificar de forma sistemática el alcance de este efecto sobre conjuntos de imágenes más amplios queda planteado como trabajo futuro.
+Los resultados experimentales muestran que la variante $\exp(-D)$ sin normalización por cuartil alcanza una precisión de vecindad (NA) superior al resto de formulaciones evaluadas, incluida la métrica original $\exp(-D/Q_{0.25})$. Este comportamiento sugiere que, al combinar la compresión exponencial con la escala absoluta de disimilitud, los candidatos con bordes casi idénticos obtienen puntuaciones muy destacadas frente al resto, facilitando que el \textit{placer} consolide primero los emparejamientos más seguros y reduzca la propagación de errores en zonas conflictivas. Verificar de forma sistemática el alcance de este efecto sobre conjuntos de imágenes más amplios queda planteado como trabajo futuro.
 
 \subsubsection{Sensibilidad al exponente de dispersión $q$}
 
 En esta segunda fase se estudia el impacto del exponente exterior $q$ en la métrica predictiva $D_{p,q} = \left(\sum |\Delta|^p\right)^{q/p}$ manteniendo fijo $p = 3/10$.
 
-Dado que los autores originales fijan $q = 1/16$ (exponente exterior $\gamma = q/p = 5/24$) de forma puramente empírica sin aportar una comparativa entre distintos valores, se plantea analizar cómo modula este parámetro la escala de compatibilidad. Al aplicar una potencia fraccionaria $q < 1$ antes de dividir por el primer cuartil ($Q_{0{,}25}$), la función actúa en dos regímenes opuestos respecto a la frontera del cuartil ($r = D / Q_{0{,}25} = 1$):
+Dado que los autores originales fijan $q = 1/16$ (exponente exterior $\gamma = q/p = 5/24$) de forma puramente empírica sin aportar una comparativa entre distintos valores, se plantea analizar cómo modula este parámetro la escala de compatibilidad. Al aplicar una potencia fraccionaria $q < 1$ antes de dividir por el primer cuartil ($Q_{0.25}$), la función actúa en dos regímenes opuestos respecto a la frontera del cuartil ($r = D / Q_{0.25} = 1$):
 
 \begin{itemize}
     \item \textbf{Dentro del primer cuartil ($r \le 1$):} La pendiente pronunciada cerca del origen amplía las diferencias relativas entre los candidatos más parecidos, desplazándolos hacia la zona de máxima pendiente de $\exp(-x)$ para que el \textit{placer} distinga el encaje exacto de otros bordes similares.
@@ -905,21 +905,21 @@ Dado que los autores originales fijan $q = 1/16$ (exponente exterior $\gamma = q
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{img/disimilitud/variacion_q_compatibilidad.png}
-    \caption{Variación teórica de la escala de disimilitud relativa y de la compatibilidad $\exp(-(D/Q_{0{,}25})^{q/p})$ en función del exponente exterior $q$ respecto a la frontera del primer cuartil ($r = 1$).}
+    \caption{Variación teórica de la escala de disimilitud relativa y de la compatibilidad $\exp(-(D/Q_{0.25})^{q/p})$ en función del exponente exterior $q$ respecto a la frontera del primer cuartil ($r = 1$).}
     \label{fig:variacion_q_compatibilidad}
 \end{figure}
 
-El equilibrio entre ambos efectos determina la capacidad del \textit{placer} para combinar múltiples bordes. Para ilustrar cómo este cambio de escala altera las decisiones del \textit{placer} al promediar múltiples vecinos, supóngase un hueco con dos bordes ocupados y dos candidatos sin enlaces \textit{best buddies}: la \textbf{Pieza X} (la pieza real, con un borde prácticamente exacto $r_1 = 0{,}02$ y otro afectado por una ligera discontinuidad o sombra $r_2 = 1{,}30$) y la \textbf{Pieza Y} (un falso positivo con dos encajes mediocres $r_1 = r_2 = 0{,}55$), cuyos valores se detallan en el Cuadro~\ref{tab:ejemplo_variacion_q}.
+El equilibrio entre ambos efectos determina la capacidad del \textit{placer} para combinar múltiples bordes. Para ilustrar cómo este cambio de escala altera las decisiones del \textit{placer} al promediar múltiples vecinos, supóngase un hueco con dos bordes ocupados y dos candidatos sin enlaces \textit{best buddies}: la \textbf{Pieza X} (la pieza real, con un borde prácticamente exacto $r_1 = 0.02$ y otro afectado por una ligera discontinuidad o sombra $r_2 = 1.30$) y la \textbf{Pieza Y} (un falso positivo con dos encajes mediocres $r_1 = r_2 = 0.55$), cuyos valores se detallan en el Cuadro~\ref{tab:ejemplo_variacion_q}.
 
 \begin{table}[htbp]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tabular}{l c c c}
         \toprule
-        \textbf{Candidato} & \textbf{Ratios $(r_1, r_2)$} & \textbf{Con $q = 1$ ($\gamma = 3{,}33$)} & \textbf{Con $q = 1/16$ ($\gamma = 0{,}21$)} \\
+        \textbf{Candidato} & \textbf{Ratios $(r_1, r_2)$} & \textbf{Con $q = 1$ ($\gamma = 3.33$)} & \textbf{Con $q = 1/16$ ($\gamma = 0.21$)} \\
         \midrule
-        \textbf{Pieza X} \textit{(exacta + ruido)} & $(0{,}02,\; 1{,}30)$ & $\dfrac{1{,}000 + 0{,}091}{2} = 0{,}545$ & $\dfrac{0{,}636 + 0{,}348}{2} = \mathbf{0{,}492}$ \textit{(Gana)} \\[8pt]
-        \textbf{Pieza Y} \textit{(dos bordes mediocres)} & $(0{,}55,\; 0{,}55)$ & $\dfrac{0{,}872 + 0{,}872}{2} = \mathbf{0{,}872}$ \textit{(Gana)} & $\dfrac{0{,}413 + 0{,}413}{2} = 0{,}413$ \\
+        \textbf{Pieza X} \textit{(exacta + ruido)} & $(0.02,\; 1.30)$ & $\dfrac{1.000 + 0.091}{2} = 0.545$ & $\dfrac{0.636 + 0.348}{2} = \mathbf{0.492}$ \textit{(Gana)} \\[8pt]
+        \textbf{Pieza Y} \textit{(dos bordes mediocres)} & $(0.55,\; 0.55)$ & $\dfrac{0.872 + 0.872}{2} = \mathbf{0.872}$ \textit{(Gana)} & $\dfrac{0.413 + 0.413}{2} = 0.413$ \\
         \bottomrule
     \end{tabular}
     }%
@@ -951,14 +951,14 @@ Los resultados muestran dos comportamientos destacados:
 Los resultados obtenidos en este bloque permiten extraer tres conclusiones principales sobre la formulación de la matriz de compatibilidad:
 
 \begin{enumerate}
-    \item \textbf{Invariancia de \textit{best buddies} y papel de la escala:} Todas las variantes evaluadas mantienen invariante la matriz de \textit{best buddies}, por lo que las diferencias de rendimiento se deben exclusivamente al promediado y desempate del \textit{placer}. En el escenario de semilla única, la formulación exponencial sin normalización por cuartil ($\exp(-D)$) alcanza la mayor precisión de vecindad (NA), si bien la normalización por $Q_{0{,}25}$ sigue aportando estabilidad en imágenes dominadas por extensas regiones lisas.
+    \item \textbf{Invariancia de \textit{best buddies} y papel de la escala:} Todas las variantes evaluadas mantienen invariante la matriz de \textit{best buddies}, por lo que las diferencias de rendimiento se deben exclusivamente al promediado y desempate del \textit{placer}. En el escenario de semilla única, la formulación exponencial sin normalización por cuartil ($\exp(-D)$) alcanza la mayor precisión de vecindad (NA), si bien la normalización por $Q_{0.25}$ sigue aportando estabilidad en imágenes dominadas por extensas regiones lisas.
     \item \textbf{Equilibrio del exponente exterior $q$:} El análisis de sensibilidad confirma que un exponente pequeño ($q \approx 1/14$) ofrece el mejor compromiso entre discriminar bordes casi idénticos y tolerar discontinuidades aisladas. La referencia original ($q = 1/16$) mantiene un rendimiento prácticamente equivalente y conserva la fidelidad con el modelo base, mientras que $q = 1$ mejora la precisión de vecindad (NA) en texturas repetitivas o patrones geométricos con gradiente definido ---a costa de empeorar en regiones lisas y degradar la precisión directa (DA)---.
-    \item \textbf{Transición hacia modelos híbridos y \textit{multi-start}:} Dado que tanto el par $(q = 1/16,\; q = 1)$ como el par $(\exp(-D/Q_{0{,}25}),\; \exp(-D))$ muestran fortalezas complementarias según la textura de la imagen, en el siguiente bloque experimental se evaluarán arquitecturas híbridas competitivas capaces de seleccionar dinámicamente la mejor rama en cada iteración, combinándolas con el esquema \textit{multi-start} para evitar bloqueos por la semilla inicial y aproximar mejor la solución global.
+    \item \textbf{Transición hacia modelos híbridos y \textit{multi-start}:} Dado que tanto el par $(q = 1/16,\; q = 1)$ como el par $(\exp(-D/Q_{0.25}),\; \exp(-D))$ muestran fortalezas complementarias según la textura de la imagen, en el siguiente bloque experimental se evaluarán arquitecturas híbridas competitivas capaces de seleccionar dinámicamente la mejor rama en cada iteración, combinándolas con el esquema \textit{multi-start} para evitar bloqueos por la semilla inicial y aproximar mejor la solución global.
 \end{enumerate}
 
 \subsection{Arquitecturas híbridas y \textit{multi-start}}
 
-En este \textit{benchmark} se evalúa la combinación de distintas variantes de la métrica de compatibilidad y del exponente exterior $q$, así como su integración en un esquema \textit{multi-start}, con el objetivo de comprobar si su aplicación conjunta complementa las fortalezas de cada rama y mejora la reconstrucción final. La hipótesis de partida es que, dado que los pares $(q = 1/16,\; q = 1)$ y $(\exp(-D/Q_{0{,}25}),\; \exp(-D))$ muestran ventajas complementarias según la textura de la imagen, un \textit{solver} híbrido capaz de seleccionar dinámicamente la mejor rama en cada iteración puede superar el rendimiento de cualquier variante individual.
+En este \textit{benchmark} se evalúa la combinación de distintas variantes de la métrica de compatibilidad y del exponente exterior $q$, así como su integración en un esquema \textit{multi-start}, con el objetivo de comprobar si su aplicación conjunta complementa las fortalezas de cada rama y mejora la reconstrucción final. La hipótesis de partida es que, dado que los pares $(q = 1/16,\; q = 1)$ y $(\exp(-D/Q_{0.25}),\; \exp(-D))$ muestran ventajas complementarias según la textura de la imagen, un \textit{solver} híbrido capaz de seleccionar dinámicamente la mejor rama en cada iteración puede superar el rendimiento de cualquier variante individual.
 
 \subsubsection{Hibridación competitiva en el ciclo \textit{segmenter--shifter}}
 
@@ -984,8 +984,8 @@ Se ha seleccionado esta combinación debido a que los resultados con $q = 1$ mue
 
 Según los resultados obtenidos en la gráfica, la hibridación de exponente ($q = 1/16$ y $q = 1$) logra una mejora consistente en la reconstrucción final frente a la aplicación individual de cada parámetro. Esto confirma que combinar dinámicamente ambos exponentes permite aprovechar la discriminación fina de $q = 1/16$ y la regularidad global de $q = 1$, especialmente en imágenes con texturas mixtas.
 
-\paragraph{Híbrido de compatibilidad ($\exp(-D/Q_{0{,}25})$ y $\exp(-D)$).}
-Como se observó en el experimento anterior, la variante $\exp(-D)$ sin normalización por cuartil alcanza una precisión de vecindad (NA) media superior al resto de formulaciones, incluida la métrica original $\exp(-D/Q_{0{,}25})$. Sin embargo, presenta fallos acusados en imágenes dominadas por extensas regiones lisas o de bajo gradiente, como ocurre en \texttt{nevada} ($25\times 25$) o \texttt{barco} ($20\times 20$), debido a que prioriza las zonas homogéneas frente a las regiones con estructura:
+\paragraph{Híbrido de compatibilidad ($\exp(-D/Q_{0.25})$ y $\exp(-D)$).}
+Como se observó en el experimento anterior, la variante $\exp(-D)$ sin normalización por cuartil alcanza una precisión de vecindad (NA) media superior al resto de formulaciones, incluida la métrica original $\exp(-D/Q_{0.25})$. Sin embargo, presenta fallos acusados en imágenes dominadas por extensas regiones lisas o de bajo gradiente, como ocurre en \texttt{nevada} ($25\times 25$) o \texttt{barco} ($20\times 20$), debido a que prioriza las zonas homogéneas frente a las regiones con estructura:
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{img/hibrido/nevada_sin_cuartil.png}
@@ -998,11 +998,11 @@ Para mitigar estas caídas sin renunciar a las ganancias de $\exp(-D)$ en zonas 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{img/hibrido/comparativa_sin_cuartil_normal.png}
-    \caption{Comparativa entre $\exp(-D/Q_{0{,}25})$, $\exp(-D)$ y el modelo híbrido de compatibilidad.}
+    \caption{Comparativa entre $\exp(-D/Q_{0.25})$, $\exp(-D)$ y el modelo híbrido de compatibilidad.}
     \label{fig:comparativa_sin_cuartil_normal}
 \end{figure}
 
-Los resultados muestran que el modelo híbrido supera de forma consistente a la métrica original del artículo ($\exp(-D/Q_{0{,}25})$) en los tres tamaños de rejilla evaluados, tanto en precisión de vecindad (NA) como en precisión directa (DA), destacando especialmente en $20\times 20$ donde eleva la DA por encima del $57\,\%$. Si bien en DA para $15\times 15$ y $25\times 25$ no alcanza los picos obtenidos por $\exp(-D)$ en solitario —debido a que la alternancia de ramas puede introducir pequeños desplazamientos globales de bloque—, el modelo híbrido logra estabilizar la reconstrucción en los casos donde $\exp(-D)$ colapsa. Como ejemplo ilustrativo, la imagen \texttt{nevada} en $25\times 25$ —que fallaba con $\exp(-D)$ en solitario— logra una reconstrucción notablemente superior mediante la alternancia de ambas métricas (donde las etiquetas \texttt{CM} o \texttt{exp(-D)} indican la rama ganadora en cada iteración y el valor $[x]$ el tamaño de su mayor segmento $S_{\max}$):
+Los resultados muestran que el modelo híbrido supera de forma consistente a la métrica original del artículo ($\exp(-D/Q_{0.25})$) en los tres tamaños de rejilla evaluados, tanto en precisión de vecindad (NA) como en precisión directa (DA), destacando especialmente en $20\times 20$ donde eleva la DA por encima del $57\,\%$. Si bien en DA para $15\times 15$ y $25\times 25$ no alcanza los picos obtenidos por $\exp(-D)$ en solitario —debido a que la alternancia de ramas puede introducir pequeños desplazamientos globales de bloque—, el modelo híbrido logra estabilizar la reconstrucción en los casos donde $\exp(-D)$ colapsa. Como ejemplo ilustrativo, la imagen \texttt{nevada} en $25\times 25$ —que fallaba con $\exp(-D)$ en solitario— logra una reconstrucción notablemente superior mediante la alternancia de ambas métricas (donde las etiquetas \texttt{CM} o \texttt{exp(-D)} indican la rama ganadora en cada iteración y el valor $[x]$ el tamaño de su mayor segmento $S_{\max}$):
 
 \begin{figure}[H]
     \centering
@@ -1012,7 +1012,7 @@ Los resultados muestran que el modelo híbrido supera de forma consistente a la 
 \end{figure}
 
 \paragraph{Síntesis de la hibridación competitiva.}
-Los ensayos realizados confirman que la hibridación dinámica en el ciclo \textit{segmenter--shifter} —tanto al combinar exponentes ($q = 1/16$ con $q = 1$) como escalas de compatibilidad ($\exp(-D/Q_{0{,}25})$ con $\exp(-D)$)— supera de forma general al \textit{solver} base ($\exp(-D/Q_{0{,}25})$ con $q = 1/16$). Asimismo, este acoplamiento iterativo resulta más efectivo que ejecutar ambas variantes de forma independiente y seleccionar el mejor tablero al final, ya que compartir el bloque ancla $S_{\max}$ permite que una métrica desbloquee regiones donde la otra se estanca.
+Los ensayos realizados confirman que la hibridación dinámica en el ciclo \textit{segmenter--shifter} —tanto al combinar exponentes ($q = 1/16$ con $q = 1$) como escalas de compatibilidad ($\exp(-D/Q_{0.25})$ con $\exp(-D)$)— supera de forma general al \textit{solver} base ($\exp(-D/Q_{0.25})$ con $q = 1/16$). Asimismo, este acoplamiento iterativo resulta más efectivo que ejecutar ambas variantes de forma independiente y seleccionar el mejor tablero al final, ya que compartir el bloque ancla $S_{\max}$ permite que una métrica desbloquee regiones donde la otra se estanca.
 
 No obstante, esta mejora conlleva un incremento en el coste computacional: al tener que construir y segmentar dos tableros en cada iteración (salvo cuando la primera rama alcanza parada temprana con $|S_{\max}| = N$), el tiempo de ejecución prácticamente se duplica frente a una ejecución simple. Por ello, en los siguientes apartados se evalúa si este presupuesto de cómputo adicional rinde más al invertirlo en hibridación o en estrategias \textit{multi-start}.
 
@@ -1020,15 +1020,15 @@ No obstante, esta mejora conlleva un incremento en el coste computacional: al te
 
 En el artículo original se señala que ejecutar el \textit{solver} con múltiples semillas iniciales puede mejorar la reconstrucción, ya que partir desde distintos puntos del puzle ayuda a evitar bloqueos iniciales en el \textit{shifter} y a reforzar la coherencia global. Por ello, se plantea un experimento comparativo para analizar cómo varían la precisión y el tiempo de ejecución al combinar el esquema \textit{multi-start} con distintas métricas de compatibilidad, valores del exponente exterior $q$ y modelos híbridos.
 
-\paragraph{\textit{Multi-Start} con $\exp(-D)$, $\exp(-D/Q_{0{,}25})$ e híbrido de compatibilidad.}
-En el \textit{Benchmark 2} (con una única semilla) se obtuvieron resultados favorables para la métrica $\exp(-D)$ frente a la formulación original $\exp(-D/Q_{0{,}25})$. Con el fin de comprobar si aquella ventaja se debía a la elección de la semilla inicial o si $\exp(-D)$ resulta realmente más robusta, se evalúa el esquema \textit{multi-start} con $3$ semillas iniciales (seleccionadas por mayor grado de enlaces \textit{best buddies}) y se comparan la precisión y el tiempo de ejecución frente a la métrica original, incluyendo también el híbrido de compatibilidad.
+\paragraph{\textit{Multi-Start} con $\exp(-D)$, $\exp(-D/Q_{0.25})$ e híbrido de compatibilidad.}
+En el \textit{Benchmark 2} (con una única semilla) se obtuvieron resultados favorables para la métrica $\exp(-D)$ frente a la formulación original $\exp(-D/Q_{0.25})$. Con el fin de comprobar si aquella ventaja se debía a la elección de la semilla inicial o si $\exp(-D)$ resulta realmente más robusta, se evalúa el esquema \textit{multi-start} con $3$ semillas iniciales (seleccionadas por mayor grado de enlaces \textit{best buddies}) y se comparan la precisión y el tiempo de ejecución frente a la métrica original, incluyendo también el híbrido de compatibilidad.
 
-Los resultados muestran que $\exp(-D)$ rinde por debajo de la métrica original $\exp(-D/Q_{0{,}25})$ al aplicar \textit{multi-start}, lo que sugiere que su ventaja en semilla única estaba condicionada en parte por el arranque inicial. En cambio, el híbrido de compatibilidad supera a ambas variantes individuales, confirmando que la selección competitiva entre escalas mejora la reconstrucción. Asimismo, se observa que el tiempo de resolución del híbrido es aproximadamente $1{,}6$ veces superior al de las ejecuciones individuales, llegando a ser hasta $1{,}8$ veces mayor frente a $\exp(-D)$ en rejillas de $20\times 20$.
+Los resultados muestran que $\exp(-D)$ rinde por debajo de la métrica original $\exp(-D/Q_{0.25})$ al aplicar \textit{multi-start}, lo que sugiere que su ventaja en semilla única estaba condicionada en parte por el arranque inicial. En cambio, el híbrido de compatibilidad supera a ambas variantes individuales, confirmando que la selección competitiva entre escalas mejora la reconstrucción. Asimismo, se observa que el tiempo de resolución del híbrido es aproximadamente $1.6$ veces superior al de las ejecuciones individuales, llegando a ser hasta $1.8$ veces mayor frente a $\exp(-D)$ en rejillas de $20\times 20$.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.95\textwidth]{img/multistart/comparativa_normal_sinq_hibrido.png}
-    \caption{Comparativa con \textit{multi-start} entre $\exp(-D/Q_{0{,}25})$, $\exp(-D)$ y el híbrido de compatibilidad.}
+    \caption{Comparativa con \textit{multi-start} entre $\exp(-D/Q_{0.25})$, $\exp(-D)$ y el híbrido de compatibilidad.}
     \label{fig:comparativa_normal_sinq_hibrido}
 \end{figure}
 
@@ -1050,7 +1050,7 @@ Los modelos híbridos de compatibilidad y de exponente han demostrado ser estrat
 
 \subsection{Discontinuidades}
 
-Durante las pruebas exploratorias de los distintos módulos del \textit{solver}, se detectó un comportamiento anómalo en la imagen \texttt{leon.png} sobre una rejilla de $3\times 3$ piezas. Aplicando la compatibilidad base $\text{CM} = \exp(-D/Q_{0{,}25})$ con $q = 1/16$, la etapa previa identificaba como \textit{Best Buddy} mutuo a un par de piezas que en realidad no correspondían a posiciones adyacentes válidas:
+Durante las pruebas exploratorias de los distintos módulos del \textit{solver}, se detectó un comportamiento anómalo en la imagen \texttt{leon.png} sobre una rejilla de $3\times 3$ piezas. Aplicando la compatibilidad base $\text{CM} = \exp(-D/Q_{0.25})$ con $q = 1/16$, la etapa previa identificaba como \textit{Best Buddy} mutuo a un par de piezas que en realidad no correspondían a posiciones adyacentes válidas:
 
 \begin{figure}[htbp]
     \centering
@@ -1096,7 +1096,7 @@ Aquí $\text{P90}$ actúa como estimador robusto frente a píxeles atípicos ais
         \centering
         \includegraphics[width=\linewidth]{img/discontinuidad/leon_penalizacion_bb_0_5.png}
     \end{minipage}
-    \caption{Comparativa de enlaces \textit{Best Buddy} en \texttt{leon.png} ($3\times 3$) sin penalización ($\alpha = 0$, izquierda) y con penalización lineal ($\alpha = 0{,}5$, derecha).}
+    \caption{Comparativa de enlaces \textit{Best Buddy} en \texttt{leon.png} ($3\times 3$) sin penalización ($\alpha = 0$, izquierda) y con penalización lineal ($\alpha = 0.5$, derecha).}
     \label{fig:leon_penalizacion_bb}
 \end{figure}
 
@@ -1104,7 +1104,7 @@ Si bien esta penalización elimina el falso \textit{Best Buddy} entre las piezas
 
 \subsubsection{Penalización acotada mediante transformación logarítmica}
 
-En la formulación lineal anterior, el ratio de pico-media $\mu_{ij}$ alcanza un máximo teórico de $10$ en el caso extremo en que el $90\,\%$ de los píxeles presentan gradiente nulo y el $10\,\%$ restante alcanza el valor máximo ($255$), obteniéndose $\text{P90} = 255$, $\text{media} = 25{,}5$ y $\mu_{ij} = 255 / 25{,}5 = 10$ (con $\tau = 5$ sin interferir en este cociente). Al definir el exceso sobre la unidad como $x_{ij} = \max\bigl(0,\; \mu_{ij} - 1\bigr)$, este término puede alcanzar valores en $[0, 9]$, lo que sin acotación amplifica en exceso la penalización cuando $\alpha$ crece.
+En la formulación lineal anterior, el ratio de pico-media $\mu_{ij}$ alcanza un máximo teórico de $10$ en el caso extremo en que el $90\,\%$ de los píxeles presentan gradiente nulo y el $10\,\%$ restante alcanza el valor máximo ($255$), obteniéndose $\text{P90} = 255$, $\text{media} = 25.5$ y $\mu_{ij} = 255 / 25.5 = 10$ (con $\tau = 5$ sin interferir en este cociente). Al definir el exceso sobre la unidad como $x_{ij} = \max\bigl(0,\; \mu_{ij} - 1\bigr)$, este término puede alcanzar valores en $[0, 9]$, lo que sin acotación amplifica en exceso la penalización cuando $\alpha$ crece.
 
 Para moderar este efecto y evitar castigos desproporcionados en discontinuidades localizadas, se reformula la métrica penalizada como:
 
@@ -1124,7 +1124,7 @@ y la función de suavizado y normalización $\phi(x_{ij})$ se define como:
     \phi(x_{ij}) = \operatorname{clip}\!\left(\frac{\ln(1 + x_{ij})}{\ln(10)},\; 0,\; 1\right)
 \end{equation*}
 
-Cabe destacar que se opta por una transformación logarítmica en lugar de una división lineal directa ($x_{ij}/9$) debido a su carácter cóncavo. Mientras que una escala lineal concentra la mayor parte del peso en valores extremos de asimetría y apenas penaliza cortes localizados moderados, el logaritmo neperiano proporciona una alta sensibilidad temprana y amortigua la saturación en los extremos. Por ejemplo, ante una discontinuidad que afecte al $25\,\%$ del borde ($\mu_{ij} = 4 \implies x_{ij} = 3$), una normalización lineal aplicaría únicamente un $33{,}3\,\%$ de la penalización máxima ($3/9 \approx 0{,}33$), mientras que $\phi(3) = \ln(4)/\ln(10) \approx 0{,}602$ eleva el castigo al $60{,}2\,\%$, logrando una respuesta más acorde a la severidad real del salto sin disparar la penalización en detalles finos estrechos.
+Cabe destacar que se opta por una transformación logarítmica en lugar de una división lineal directa ($x_{ij}/9$) debido a su carácter cóncavo. Mientras que una escala lineal concentra la mayor parte del peso en valores extremos de asimetría y apenas penaliza cortes localizados moderados, el logaritmo neperiano proporciona una alta sensibilidad temprana y amortigua la saturación en los extremos. Por ejemplo, ante una discontinuidad que afecte al $25\,\%$ del borde ($\mu_{ij} = 4 \implies x_{ij} = 3$), una normalización lineal aplicaría únicamente un $33.3\,\%$ de la penalización máxima ($3/9 \approx 0.33$), mientras que $\phi(3) = \ln(4)/\ln(10) \approx 0.602$ eleva el castigo al $60.2\,\%$, logrando una respuesta más acorde a la severidad real del salto sin disparar la penalización en detalles finos estrechos.
 
 Dado que $x_{ij} \ge 0$ por construcción, el argumento $1 + x_{ij}$ es siempre estrictamente positivo, garantizando que el logaritmo neperiano esté bien definido y que $\ln(1 + x_{ij}) \ge 0$. Asimismo, cuando $\mu_{ij} \le 10$ (es decir, $x_{ij} \le 9$), el cociente queda naturalmente acotado en $[0, 1]$, por lo que la operación \texttt{clip} resulta redundante en el rango teórico habitual y se adopta finalmente la expresión simplificada:
 
@@ -1134,23 +1134,23 @@ Dado que $x_{ij} \ge 0$ por construcción, el argumento $1 + x_{ij}$ es siempre 
 
 \noindent\textit{(Nota: en las ejecuciones experimentales de este apartado se mantuvo el \texttt{clip} en $[0, 1]$ como medida de salvaguarda numérica frente a redondeos en coma flotante o interpolación del percentil, sin alterar los valores en el rango habitual).}
 
-\paragraph{Fase 1: Evaluación para $\alpha \in \{0{,}00,\; 0{,}10,\; 0{,}20,\; 0{,}30\}$.}
-Se inicializó el experimento con un barrido de $\alpha \in \{0{,}00,\; 0{,}10,\; 0{,}20,\; 0{,}30\}$ sobre rejillas de $15\times 15$, $20\times 20$ y $25\times 25$ piezas, manteniendo la métrica base $\text{CM} = \exp(-D/Q_{0{,}25})$ con $q = 1/16$ para observar de manera más clara el efecto de la penalización acotada sobre la reconstrucción final. Los resultados muestran que, para $\alpha = 0{,}10$, la precisión de vecindad (NA) se situó por encima del resto de comparaciones y la precisión directa (DA) se mantuvo estable frente a la métrica base, mientras que valores mayores de $\alpha$ no aportaron mejoras significativas:
+\paragraph{Fase 1: Evaluación para $\alpha \in \{0.00,\; 0.10,\; 0.20,\; 0.30\}$.}
+Se inicializó el experimento con un barrido de $\alpha \in \{0.00,\; 0.10,\; 0.20,\; 0.30\}$ sobre rejillas de $15\times 15$, $20\times 20$ y $25\times 25$ piezas, manteniendo la métrica base $\text{CM} = \exp(-D/Q_{0.25})$ con $q = 1/16$ para observar de manera más clara el efecto de la penalización acotada sobre la reconstrucción final. Los resultados muestran que, para $\alpha = 0.10$, la precisión de vecindad (NA) se situó por encima del resto de comparaciones y la precisión directa (DA) se mantuvo estable frente a la métrica base, mientras que valores mayores de $\alpha$ no aportaron mejoras significativas:
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.95\textwidth]{img/discontinuidad/comparativa_alfa_0_1_2_3.png}
-    \caption{Comparativa de rendimiento para $\alpha \in \{0{,}00,\; 0{,}10,\; 0{,}20,\; 0{,}30\}$ en rejillas de $15\times 15$, $20\times 20$ y $25\times 25$.}
+    \caption{Comparativa de rendimiento para $\alpha \in \{0.00,\; 0.10,\; 0.20,\; 0.30\}$ en rejillas de $15\times 15$, $20\times 20$ y $25\times 25$.}
     \label{fig:comparativa_alfa_0_1_2_3}
 \end{figure}
 
-\paragraph{Fase 2: Evaluación \textit{multi-start} con $\alpha$ en $[0{,}00,\; 0{,}10]$ y $0{,}15$.}
-Se ha acotado el rango de $\alpha$ a valores reducidos —recorriendo de $0{,}00$ a $0{,}10$ e incorporando $0{,}15$— y se ha aplicado el esquema \textit{multi-start} con $5$ semillas iniciales, con el objetivo de comprobar si la penalización acotada mantiene su efecto positivo al combinarse con la estrategia de arranque múltiple:
+\paragraph{Fase 2: Evaluación \textit{multi-start} con $\alpha$ en $[0.00,\; 0.10]$ y $0.15$.}
+Se ha acotado el rango de $\alpha$ a valores reducidos —recorriendo de $0.00$ a $0.10$ e incorporando $0.15$— y se ha aplicado el esquema \textit{multi-start} con $5$ semillas iniciales, con el objetivo de comprobar si la penalización acotada mantiene su efecto positivo al combinarse con la estrategia de arranque múltiple:
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{img/discontinuidad/comparativa_multistart.png}
-    \caption{Resultados de precisión con esquema \textit{multi-start} ($5$ semillas) para $\alpha$ en $[0{,}00,\; 0{,}10]$ y $0{,}15$.}
+    \caption{Resultados de precisión con esquema \textit{multi-start} ($5$ semillas) para $\alpha$ en $[0.00,\; 0.10]$ y $0.15$.}
     \label{fig:comparativa_multistart}
 \end{figure}
 
@@ -1161,9 +1161,9 @@ Se ha acotado el rango de $\alpha$ a valores reducidos —recorriendo de $0{,}00
     \label{fig:comparativa_multistart_2}
 \end{figure}
 
-Con este enfoque ya no se producen caídas severas frente a la métrica base y se identifica $\alpha = 0{,}10$ como un valor favorable que mejora la reconstrucción respecto a la base tanto en precisión de vecindad (NA) como en precisión directa (DA), confirmando la utilidad de la penalización logarítmica acotada frente a discontinuidades localizadas.
+Con este enfoque ya no se producen caídas severas frente a la métrica base y se identifica $\alpha = 0.10$ como un valor favorable que mejora la reconstrucción respecto a la base tanto en precisión de vecindad (NA) como en precisión directa (DA), confirmando la utilidad de la penalización logarítmica acotada frente a discontinuidades localizadas.
 
-Como observación adicional, en una prueba puntual sobre \texttt{leon.png} con rejilla de $3\times 3$ piezas, $\alpha = 0{,}10$ mantuvo el mismo error que la métrica base, mientras que $\alpha = 0{,}65$ logró la reconstrucción correcta:
+Como observación adicional, en una prueba puntual sobre \texttt{leon.png} con rejilla de $3\times 3$ piezas, $\alpha = 0.10$ mantuvo el mismo error que la métrica base, mientras que $\alpha = 0.65$ logró la reconstrucción correcta:
 
 \begin{figure}[htbp]
     \centering
@@ -1181,11 +1181,11 @@ Como observación adicional, en una prueba puntual sobre \texttt{leon.png} con r
         \centering
         \includegraphics[width=\linewidth]{img/discontinuidad/leon_alfa_0_65.png}
     \end{minipage}
-    \caption{Reconstrucción de \texttt{leon.png} ($3\times 3$) para $\alpha = 0$ (izquierda), $\alpha = 0{,}10$ (centro) y $\alpha = 0{,}65$ (derecha).}
+    \caption{Reconstrucción de \texttt{leon.png} ($3\times 3$) para $\alpha = 0$ (izquierda), $\alpha = 0.10$ (centro) y $\alpha = 0.65$ (derecha).}
     \label{fig:leon_3x3_alfas}
 \end{figure}
 
-Por el contrario, en \texttt{leon.png} sobre rejilla de $15\times 15$ piezas, $\alpha = 0{,}10$ coincide con la base, $\alpha = 0{,}08$ mejora la reconstrucción y $\alpha = 0{,}65$ produce un resultado muy degradado:
+Por el contrario, en \texttt{leon.png} sobre rejilla de $15\times 15$ piezas, $\alpha = 0.10$ coincide con la base, $\alpha = 0.08$ mejora la reconstrucción y $\alpha = 0.65$ produce un resultado muy degradado:
 
 \begin{figure}[H]
     \centering
@@ -1197,7 +1197,7 @@ Por el contrario, en \texttt{leon.png} sobre rejilla de $15\times 15$ piezas, $\
 Esto indica que el ajuste óptimo de $\alpha$ puede variar según el tamaño de la rejilla y las características de las discontinuidades presentes en la imagen.
 
 \paragraph{Fase 3: Evaluación de la penalización con el banco de imágenes.}
-En esta fase se evaluó si la nueva métrica mejoraba el rendimiento sobre el banco de $20$ imágenes de referencia (al no estar disponible el conjunto original de Cho et al., 2010 en la fuente consultada, se empleó el conjunto de McGill). De media en rejilla de $25\times 25$, la penalización con $\alpha = 0{,}01$ y $\alpha = 0{,}05$ supera a la métrica base, tal como se muestra en el Cuadro~\ref{tab:resultados_discontinuidad_mcgill}:
+En esta fase se evaluó si la nueva métrica mejoraba el rendimiento sobre el banco de $20$ imágenes de referencia (al no estar disponible el conjunto original de Cho et al., 2010 en la fuente consultada, se empleó el conjunto de McGill). De media en rejilla de $25\times 25$, la penalización con $\alpha = 0.01$ y $\alpha = 0.05$ supera a la métrica base, tal como se muestra en el Cuadro~\ref{tab:resultados_discontinuidad_mcgill}:
 
 \begin{table}[htbp]
     \centering
@@ -1206,21 +1206,21 @@ En esta fase se evaluó si la nueva métrica mejoraba el rendimiento sobre el ba
         \toprule
         \textbf{Método} & \textbf{Neighbor Acc. Media (\%)} & \textbf{Direct Acc. Media (\%)} \\
         \midrule
-        Original ($\alpha = 0{,}00$) & $94{,}41$ & $84{,}14$ \\
-        Penalización Norm. ($\alpha = 0{,}01$) & $\mathbf{94{,}76}$ & $\mathbf{85{,}44}$ \\
-        Penalización Norm. ($\alpha = 0{,}05$) & $94{,}64$ & $84{,}47$ \\
-        Penalización Norm. ($\alpha = 0{,}08$) & $94{,}55$ & $80{,}79$ \\
+        Original ($\alpha = 0.00$) & $94.41$ & $84.14$ \\
+        Penalización Norm. ($\alpha = 0.01$) & $\mathbf{94.76}$ & $\mathbf{85.44}$ \\
+        Penalización Norm. ($\alpha = 0.05$) & $94.64$ & $84.47$ \\
+        Penalización Norm. ($\alpha = 0.08$) & $94.55$ & $80.79$ \\
         \bottomrule
     \end{tabular}
     \caption{Precisión media (\textit{Neighbor Accuracy} y \textit{Direct Accuracy}) en rejilla de $25\times 25$ sobre el banco de $20$ imágenes de McGill.}
     \label{tab:resultados_discontinuidad_mcgill}
 \end{table}
 
-Asimismo, se observa que tanto la mejor solución como la semilla inicial ganadora dentro del esquema \textit{multi-start} varían según la imagen y el valor de penalización aplicado (difiriendo habitualmente entre $\alpha = 0{,}01$ y $\alpha = 0{,}05$), dado que el reescalado de bordes modifica la conectividad recíproca y altera qué pieza resulta óptima como ancla de partida. Por ello, queda planteado como trabajo futuro explorar un esquema híbrido o \textit{multi-start} ampliado que combine simultáneamente distintos valores de $\alpha$ y sus respectivas semillas candidatas, seleccionando la reconstrucción mediante el criterio interno de \textit{Best Buddies}.
+Asimismo, se observa que tanto la mejor solución como la semilla inicial ganadora dentro del esquema \textit{multi-start} varían según la imagen y el valor de penalización aplicado (difiriendo habitualmente entre $\alpha = 0.01$ y $\alpha = 0.05$), dado que el reescalado de bordes modifica la conectividad recíproca y altera qué pieza resulta óptima como ancla de partida. Por ello, queda planteado como trabajo futuro explorar un esquema híbrido o \textit{multi-start} ampliado que combine simultáneamente distintos valores de $\alpha$ y sus respectivas semillas candidatas, seleccionando la reconstrucción mediante el criterio interno de \textit{Best Buddies}.
 
 \subsubsection{Síntesis del experimento}
 
-La métrica propuesta para penalizar discontinuidades localizadas mediante un factor acotado y suavizado logarítmicamente mejora la sensibilidad del \textit{solver} ante cambios bruscos en los bordes sin degradar el rendimiento global. La selección de $\alpha$ resulta sensible al tamaño de la rejilla y a la naturaleza de las discontinuidades de cada imagen; en los experimentos realizados, valores moderados o reducidos (en torno a $0{,}01\text{--}0{,}10$) ofrecen el compromiso más estable entre precisión local y global, quedando como línea de trabajo futuro la combinación híbrida o \textit{multi-start} entre distintos valores de $\alpha$.
+La métrica propuesta para penalizar discontinuidades localizadas mediante un factor acotado y suavizado logarítmicamente mejora la sensibilidad del \textit{solver} ante cambios bruscos en los bordes sin degradar el rendimiento global. La selección de $\alpha$ resulta sensible al tamaño de la rejilla y a la naturaleza de las discontinuidades de cada imagen; en los experimentos realizados, valores moderados o reducidos (en torno a $0.01\text{--}0.10$) ofrecen el compromiso más estable entre precisión local y global, quedando como línea de trabajo futuro la combinación híbrida o \textit{multi-start} entre distintos valores de $\alpha$.
 
 \subsection{Síntesis global de la experimentación}
 
@@ -1235,15 +1235,15 @@ A lo largo de este capítulo se ha analizado de forma incremental el comportamie
         \toprule
         \textbf{Configuración / Estrategia} & \textbf{Impacto en NA} & \textbf{Impacto en DA} & \textbf{Coste temporal} & \textbf{Escenario recomendado} \\
         \midrule
-        \textbf{\textit{Solver} base} ($\exp(-D/Q_{0{,}25}),\; q=1/16$) & Referencia & Referencia & $1\times$ & Uso general con presupuesto limitado \\
+        \textbf{\textit{Solver} base} ($\exp(-D/Q_{0.25}),\; q=1/16$) & Referencia & Referencia & $1\times$ & Uso general con presupuesto limitado \\
         \textbf{Preprocesado de contraste} (canal $Y$) & Variable(hasta +29\%) & No evaluado & $\approx 1\times$ & Escenas estructuradas sin saturación ($20\times 20$--$25\times 25$) \\
         \textbf{Sin normalización por cuartil} ($\exp(-D)$) & Superior en media (1 sem.) & No evaluado & $1\times$ & Mejora media con 1 semilla, pero inestable en imágenes con amplias zonas lisas \\
         \textbf{Exponente unitario} ($q = 1$, norma $L_{3/10}$) & Mejora en patrones & Inferior a la base & $1\times$ & Texturas repetitivas con bordes marcados (empeora en regiones lisas) \\
         \textbf{Exponente fraccionario} ($q = 1/14$) & Ligera mejora media & Similar / leve mejora & $1\times$ & Alternativa calibrada equivalente a la referencia ($q = 1/16$) \\
-        \textbf{Híbrido de compatibilidad} ($\text{CM}$ vs. $\exp(-D)$) & Mejora consistente & Mejora en todos los tamaños & $\approx 1{,}6\times\text{--}2\times$ & Estabilizar imágenes con amplias zonas lisas y texturas \\
+        \textbf{Híbrido de compatibilidad} ($\text{CM}$ vs. $\exp(-D)$) & Mejora consistente & Mejora en todos los tamaños & $\approx 1.6\times\text{--}2\times$ & Estabilizar imágenes con amplias zonas lisas y texturas \\
         \textbf{Híbrido de exponente} ($q=1/16$ vs. $q=1$) & Mejora consistente & Mejora (caída en $25\times 25$ bajo \textit{MS}) & $\approx 2\times$ & Escenas con texturas mixtas y patrones periódicos \\
         \textbf{Esquema \textit{Multi-Start} ($k$ semillas)} & Mejora robusta & Mejora robusta & $k \times$ & Evitar bloqueos iniciales en tableros complejos \\
-        \textbf{Penalización logarítmica} ($\alpha \in [0{,}01, 0{,}05]$) & $+0{,}23\,\%$ a $+0{,}35\,\%$ & $+0{,}33\,\%$ a $+1{,}30\,\%$ & $\approx 1\times$ & Bordes con cortes bruscos o discontinuidades \\
+        \textbf{Penalización logarítmica} ($\alpha \in [0.01, 0.05]$) & $+0.23\,\%$ a $+0.35\,\%$ & $+0.33\,\%$ a $+1.30\,\%$ & $\approx 1\times$ & Bordes con cortes bruscos o discontinuidades \\
         \bottomrule
     \end{tabular}
     }%
@@ -1253,8 +1253,8 @@ A lo largo de este capítulo se ha analizado de forma incremental el comportamie
 
 Desde un punto de vista práctico, la elección de la configuración óptima depende del compromiso exigido entre precisión, estabilidad frente a la semilla inicial y tiempo de cómputo:
 \begin{itemize}
-    \item \textbf{Escenarios con restricción de tiempo ($1\times$):} Mantener la formulación normalizada por cuartil incorporando el ajuste $q = 1/14$ y la penalización logarítmica acotada con $\alpha \in [0{,}01,\; 0{,}05]$ proporciona mejoras consistentes tanto en NA como en DA sin penalizar el tiempo de ejecución.
-    \item \textbf{Escenarios orientados a máxima precisión:} Combinar la arquitectura híbrida competitiva (alternando $\exp(-D/Q_{0{,}25})$ y $\exp(-D)$) con un esquema \textit{multi-start} permite explotar las fortalezas complementarias de ambas escalas y estabilizar la reconstrucción en las imágenes más conflictivas, asumiendo un incremento acotado en el coste temporal.
+    \item \textbf{Escenarios con restricción de tiempo ($1\times$):} Mantener la formulación normalizada por cuartil incorporando el ajuste $q = 1/14$ y la penalización logarítmica acotada con $\alpha \in [0.01,\; 0.05]$ proporciona mejoras consistentes tanto en NA como en DA sin penalizar el tiempo de ejecución.
+    \item \textbf{Escenarios orientados a máxima precisión:} Combinar la arquitectura híbrida competitiva (alternando $\exp(-D/Q_{0.25})$ y $\exp(-D)$) con un esquema \textit{multi-start} permite explotar las fortalezas complementarias de ambas escalas y estabilizar la reconstrucción en las imágenes más conflictivas, asumiendo un incremento acotado en el coste temporal.
 \end{itemize}
 
 \clearpage
@@ -1430,7 +1430,7 @@ En el desarrollo de este trabajo se han utilizado herramientas de Inteligencia A
 
     \item \textbf{Objetivo:}
     \begin{itemize}
-        \item \textit{Aprendizaje de la teoría y búsqueda de fuentes:} consulta inicial sobre las distintas ramas y líneas de investigación dentro de la materia para obtener una visión general antes de escoger una técnica concreta (surgiendo posteriormente la reconstrucción de puzles durante el avance del trabajo); filtrado de títulos y \textit{abstracts} de artículos científicos para evaluar su afinidad con nuestro enfoque; localización tanto de repositorios prácticos como de la página web con el banco de imágenes empleado por los autores del artículo base; y comprensión detallada de las fórmulas de Pomeranz et al.~\cite{articulopomeranz} (como el efecto de la transformación exponencial, la normalización adaptativa por cuartil $Q_{0{,}25}$ o el exponente exterior $q$).
+        \item \textit{Aprendizaje de la teoría y búsqueda de fuentes:} consulta inicial sobre las distintas ramas y líneas de investigación dentro de la materia para obtener una visión general antes de escoger una técnica concreta (surgiendo posteriormente la reconstrucción de puzles durante el avance del trabajo); filtrado de títulos y \textit{abstracts} de artículos científicos para evaluar su afinidad con nuestro enfoque; localización tanto de repositorios prácticos como de la página web con el banco de imágenes empleado por los autores del artículo base; y comprensión detallada de las fórmulas de Pomeranz et al.~\cite{articulopomeranz} (como el efecto de la transformación exponencial, la normalización adaptativa por cuartil $Q_{0.25}$ o el exponente exterior $q$).
         \item \textit{Distinción respecto al repositorio base y aportaciones propias:} se descargó localmente el repositorio público \texttt{JulienNonin/jigsaw-puzzle-solver}~\cite{nonin_repo} como punto de partida exploratorio. Mediante OpenCode se generó un informe extenso sobre su arquitectura interna, dependencias entre módulos y técnicas implementadas; posteriormente, dicho informe fue contrastado mediante IA frente al artículo original de Pomeranz et al.~\cite{articulopomeranz} para detectar desviaciones teóricas. Al comprobar que la implementación presentaba diferencias sustanciales respecto al \textit{paper} y no se ajustaba a lo esperado, se descartó por completo su estructura y \textbf{se desarrolló una implementación propia desde cero} (\texttt{preliminar.py}, \texttt{placer.py}, \texttt{segmenter.py} y \texttt{shifter.py}), apoyándonos en la IA como asistente de programación pero sin tomar como base el diseño del repositorio anterior. Asimismo, son aportaciones íntegramente propias el esquema \textit{multi-start}, los modelos híbridos competitivos, el preprocesado de contraste en el canal $Y$ y la penalización logarítmica acotada $\phi(x_{ij})$ por discontinuidad de borde.
         \item \textit{Experimentación, figuras y documentación:} creación paso a paso de un conjunto de cuadernos de evaluación en nuestro repositorio~\cite{nuestrorepo} (como \texttt{benchmark\_contraste.ipynb} \\ o \texttt{evaluacion\_final\_v2.ipynb}, entre otros) reutilizando una estructura estandarizada de carpetas y ficheros \texttt{CSV}, generación de gráficas comparativas con \texttt{matplotlib}, maquetación en \LaTeX{} de la memoria y diseño de la plantilla de la presentación final.
     \end{itemize}
@@ -1515,7 +1515,7 @@ Como líneas claras de trabajo futuro se proponen:
     utilizando \texttt{rotaciones.json} como referencia en la evaluación.
     \item Acelerar computacionalmente el cálculo preliminar de ventanas deslizantes y la búsqueda de anclajes en \texttt{modules\_ext} (por ejemplo, 
     mediante indexación espacial o compilación con Numba/Cython) para escalar a puzles heterogéneos de varios cientos de piezas.
-    \item Integrar directamente dentro de \texttt{modules\_ext} la penalización logarítmica acotada de discontinuidades ($\alpha \in [0{,}01, 0{,}05]$) 
+    \item Integrar directamente dentro de \texttt{modules\_ext} la penalización logarítmica acotada de discontinuidades ($\alpha \in [0.01, 0.05]$) 
     y la hibridación competitiva dentro del ciclo \textit{Segmenter--Shifter}.
     \item Investigar métodos automáticos para seleccionar $\alpha$ y $q$ de forma adaptativa en función de la textura de las piezas sin necesidad de 
     intervención manual.
