@@ -35,6 +35,7 @@
 \usepackage[colorlinks=true, allcolors=blue]{hyperref} % Convierte las referencias, citas y el índice en enlaces clicables, y permite añadir enlaces a páginas web externas.
 \usepackage{booktabs} % 
 \usepackage{array}
+\usepackage{longtable}
 
 
 
@@ -700,8 +701,6 @@ relación señal-ruido superior ($R_{\text{disc}} = 1'2219$), superando a las va
 
 \begin{table}[htbp]
 \centering
-\caption{Comparativa de representaciones en el espacio LAB (Lisboa $10 \times 15$, 150 piezas cuadradas, 550 bordes dirigidos).}
-\label{tab:comparativa_lab}
 \begin{tabular}{lcccc}
 \toprule
 \textbf{Método de representación} & \textbf{Top-1 (\%)} & \textbf{Aciertos} & \textbf{Precisión BB (\%)} & \textbf{Ratio $R_{\text{disc}}$} \\
@@ -712,6 +711,8 @@ Método 3 (CIELAB estándar float) & 99.45\% & 547/550 & 99.45\% (545/548) & 1.2
 Método 4 (Normalizado por canal) & 99.27\% & 546/550 & 99.27\% (544/548) & 1.2013 \\
 \bottomrule
 \end{tabular}
+\caption{Comparativa de representaciones en el espacio LAB (Lisboa $10 \times 15$, 150 piezas cuadradas, 550 bordes dirigidos).}
+\label{tab:comparativa_lab}
 \end{table}
 
 \clearpage
@@ -1530,7 +1531,88 @@ así como el valor de emplear herramientas de IA como acelerador controlado sin 
 \label{sec:autoevaluacion}
 % =======================================================
 
-Siguiendo la rúbrica dada, se debe detallar, por parte de  \textbf{cada miembro del grupo}, la puntuación para el trabajo que se considera justa en cada apartado. 
+Siguiendo la rúbrica oficial de la asignatura (\textit{Excelente} $= 1.00$, \textit{Bien} $= 0.65$, \textit{Regular} $= 0.35$, \textit{Mal} $= 0.00$; peso triple en \textit{Comprensión y dominio} y doble en \textit{Objetivos}, totalizando $12.00$ puntos brutos ponderados sobre $7.00$), se recoge a continuación la valoración individual por miembro.
+
+\subsection{Autoevaluación de José Manuel García Vergara}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{4.8cm} c c r@{}}
+\toprule
+\textbf{Bloque} & \textbf{Criterio} & \textbf{Peso} & \textbf{Valoración} & \textbf{Puntuación} \\
+\midrule
+\textbf{Exposición} & Comprensión y dominio & $\times 3$ & Excelente & 3.00 / 3.00 \\
+ & Exposición didáctica & $\times 1$ & Excelente & 1.00 / 1.00 \\
+ & Integración del equipo & $\times 1$ & Excelente & 1.00 / 1.00 \\
+\midrule
+\textbf{Implementación} & Objetivos & $\times 2$ & Excelente & 2.00 / 2.00 \\
+ & Aspectos didácticos & $\times 1$ & Excelente & 1.00 / 1.00 \\
+ & Experimentación y conclusiones & $\times 1$ & Excelente & 1.00 / 1.00 \\
+\midrule
+\textbf{Documentación} & Contenidos & $\times 1$ & Excelente & 1.00 / 1.00 \\
+ & Divulgación de los contenidos & $\times 1$ & Excelente & 1.00 / 1.00 \\
+ & Bibliografía. Recursos científicos & $\times 1$ & Excelente & 1.00 / 1.00 \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Puntuación bruta total}} & \textbf{12.00 / 12.00} \\
+\multicolumn{4}{@{}l}{\textbf{Puntuación ponderada (sobre 7 puntos)}} & \textbf{7.00 / 7.00} \\
+\bottomrule
+\end{tabular}
+%\par\vspace{4pt}
+%{\footnotesize\raggedright $^*$Los objetivos finales se ajustan y acuerdan junto con la profesora en las sesiones de seguimiento.\par}
+\caption{Autoevaluación de José Manuel García Vergara según la rúbrica oficial de la asignatura.}
+\label{tab:autoeval_josema}
+\end{table}
+
+\paragraph{Justificación:}
+\begin{itemize}
+    \item \textbf{Exposición:} Dominio completo tanto del modelo original de Pomeranz et al.\ como de su extensión rectangular (\texttt{modules\_ext} y demostración del Apéndice), preparación específica de diapositivas visuales y didácticas con ensayos tras el Seguimiento~3, y coordinación constante del equipo, asumiendo la organización práctica del trabajo durante la ejecución del proyecto (integración del código, estructuración de la memoria y montaje de la presentación) en continuidad con la planificación inicial (realizada por Jiahao).
+    
+    \item \textbf{Implementación:} Todo el código ha sido desarrollado desde cero por nosotros al no estar disponible en línea el repositorio oficial del artículo y comprobar que la implementación pública de referencia no reproducía fielmente el método (espacio RGB, cuantiles y \textit{Best Buddies} erróneos). Reproducir el artículo desde cero y ejecutar los seis frentes experimentales habría cubierto sobradamente lo exigido en la asignatura; sin embargo, al resultarnos muy atractivas las extensiones, dedicamos mucho más tiempo del previsto ($80.25$~h hasta el Seguimiento~3) al resolvedor rectangular heterogéneo, cerrando el alcance sin resolver giros en el \textit{solver} (aunque sí implementados en la generación y en \texttt{rotaciones.json}) para no exceder aún más la carga horaria. El repositorio incluye además un \texttt{README.md} guiado y cuadernos paso a paso con parámetros configurables.
+    
+    \item \textbf{Documentación:} Memoria estructurada que combina rigor con claridad divulgativa mediante ejemplos numéricos, figuras, manual de uso y bibliografía científica bien referenciada. Al haber cursado varios años de Matemáticas antes de Ingeniería Informática, procuré aportar humildemente la familiaridad con textos matemáticos para cuidar la notación, el tono formal y las demostraciones donde resultaban útiles.
+\end{itemize}
+
+
+
+% ========================================================
+\subsection{Autoevaluación de Jiahao Li}
+% =======================================================
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{4.8cm} c c r@{}}
+\toprule
+\textbf{Bloque} & \textbf{Criterio} & \textbf{Peso} & \textbf{Valoración} & \textbf{Puntuación} \\
+\midrule
+\textbf{Exposición} & Comprensión y dominio & $\times 3$ & Excelente & 3.00 / 3.00 \\
+ & Exposición didáctica & $\times 1$ & Excelente & 1.00 / 1.00 \\
+ & Integración del equipo & $\times 1$ & --- & --- / 1.00 \\
+\midrule
+\textbf{Implementación} & Objetivos & $\times 2$ & Excelente & 2.00 / 2.00 \\
+ & Aspectos didácticos & $\times 1$ & Excelente & 1.00 / 1.00 \\
+ & Experimentación y conclusiones & $\times 1$ & Excelente & 1.00 / 1.00 \\
+\midrule
+\textbf{Documentación} & Contenidos & $\times 1$ & Excelente & 1.00 / 1.00 \\
+ & Divulgación de los contenidos & $\times 1$ & Excelente & 1.00 / 1.00 \\
+ & Bibliografía. Recursos científicos & $\times 1$ & Bien & 0.65 / 1.00 \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Puntuación bruta total} (sin Integración del equipo)} & \textbf{10.65 / 11.00} \\
+\multicolumn{4}{@{}l}{\textbf{Puntuación ponderada (sobre 7 puntos)}} & \textbf{pendiente} \\
+\bottomrule
+\end{tabular}
+\caption{Autoevaluación de Jiahao Li según la rúbrica oficial de la asignatura.}
+\label{tab:autoeval_jiahao}
+\end{table}
+%{\footnotesize $^{*}$ Los objetivos finales se ajustan y acuerdan junto con la profesora en las sesiones de seguimiento.}
+
+\paragraph{Justificación:}
+\begin{itemize}
+  \item \textbf{Exposición:} dominio del resolvedor original de Pomeranz et al. (módulos \texttt{preliminar}, \texttt{placer}, \texttt{segmenter} y \texttt{shifter}) y de los \textit{benchmarks} que diseñé y ejecuté: contraste, matrices de compatibilidad, arquitecturas híbridas con \textit{Multi-Start} y discontinuidades. Preparé las diapositivas de la parte de rendimiento y conclusiones con ejemplos visuales de casos favorables y desfavorables, fórmulas tipografiadas y cifras tomadas de los resultados reales. Realicé la planificación inicial del proyecto (Asana y después Notion) y coordiné la rama de código del equipo.
+  \item \textbf{Implementación:} aunque el alcance final varió respecto a lo planteado inicialmente (el solver no resuelve piezas rotadas, como se documenta de forma transparente en la Introducción y en la Sección~7), se realizó mucho más trabajo del previsto. Desarrollé desde cero el repositorio de resolución (\texttt{preliminar}, \texttt{placer}, \texttt{segmenter} y \texttt{shifter}) con cuadernos explicativos paso a paso, tras auditar el repositorio de referencia y comprobar que no reproducía fielmente el método. Además, diseñé y ejecuté los \textit{benchmarks} de la experimentación (contraste, compatibilidad, híbridos y discontinuidad), que supusieron la mayor parte de mi dedicación, y rehíce el de discontinuidad al detectar que se había probado con una fórmula errónea.
+  \item \textbf{Documentación:} redacción de los apartados de experimentación y del uso de IA, con ejemplos numéricos y figuras de reconstrucciones reales. En la bibliografía la valoración es \textit{Bien}: la memoria cita cuatro fuentes científicas (Cho et al., Demaine y Demaine, Pomeranz et al. y Pitas) y el banco de McGill, usado en el estudio de discontinuidades, no figura como referencia formal; la investigación previa sobre \textit{Graph Cut}, \textit{Seam Cutting} y \textit{Poisson Stitching} no se incorporó al resultado final.
+\end{itemize}
+
 
 % =======================================================
 \section{Tabla de tiempos}
@@ -1538,21 +1620,179 @@ Siguiendo la rúbrica dada, se debe detallar, por parte de  \textbf{cada miembro
 % =======================================================
 
 
-Se debe justificar el trabajo realizado por cada componente del grupo, indicando el {\bf tiempo total que cada miembro del grupo ha dedicado} al trabajo (lo que puede implicar diferencia de notas obtenidas por los distintos miembros del grupo). El trabajo realizado debe ser de {\bf 50 horas por estudiante}. Además, debe haber un plan de trabajo \textbf{individual} detallado con las {\bf tareas específicas realizadas por cada miembro} del grupo. Ejemplos de tareas son: implementación de la función "tal" del código; búsqueda de información y redacción del concepto "tal"; Generación de tabla ilustrativa para el proceso "tal". No son tareas: escribir la documentación; desarrollar código; hacer la presentación. Se puede usar la tabla siguiente o bien documentos generados por la herramienta de gestión de proyectos que se prefiera.
+El registro de horas dedicadas por los integrantes del equipo se llevó a cabo de manera sistemática en una hoja de cálculo compartida hasta el tercer seguimiento 
+del proyecto (\textit{Seguimiento 3}, realizado el 03/12/2026). Todos los miembros superan ampliamente el mínimo exigido de 50 horas por estudiante (\textbf{80.25~h}, \textbf{68.25~h} y \textbf{55.00~h}, 
+sumando \textbf{203.50~h} en total). En las tablas siguientes se detalla de forma individual y cronológica el desglose de tareas realizadas por cada integrante hasta dicho hito; el trabajo posterior dedicado 
+a la presentación final se comenta al cierre de esta sección.
 
-\begin{center}
-\begin{tabular}{|c|c|c|c|}
-\hline
- Fecha de la
- actividad 
-& Tiempo (h)
-& Miembro
-& Actividad realizada
-\\\hline
-\mbox{ }&\mbox{}&\mbox{ }&\mbox{}\\
-\mbox{ }&\mbox{}&\mbox{ }&\mbox{}\\\hline
-\end{tabular}
-\end{center}
+\subsection{Registro de tiempos de José Manuel García Vergara}
+
+{\small
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}c r >{\raggedright\arraybackslash}p{9.6cm}@{}}
+\toprule
+\textbf{Fecha} & \textbf{Tiempo (h)} & \textbf{Actividad realizada} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\textit{Continúa de la página anterior}} \\
+\toprule
+\textbf{Fecha} & \textbf{Tiempo (h)} & \textbf{Actividad realizada} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r@{}}{\textit{Continúa en la página siguiente}} \\
+\endfoot
+\bottomrule
+\addlinespace[8pt]
+\caption{Registro detallado de tareas de José Manuel García Vergara.}
+\label{tab:tiempos_josema} \\
+\endlastfoot
+05/10/2026 & 3.00 & Reunión con Esperanza García Vergara, investigadora de la Universidad Loyola, para comprender la búsqueda y estructura de artículos científicos: familiarización con bases de datos (IEEE, Web of Science, etc.) y organización habitual de los \textit{papers}. \\
+06/10/2026 & 2.00 & Reunión para debatir e investigar sobre posibles proyectos a desarrollar. \\
+08/10/2026 & 1.50 & Reunión para presentar y seleccionar los posibles proyectos. \\
+12/10/2026 & 2.00 & Reunión en clase para organizar las ideas de los proyectos y mostrarlas a la profesora. Elección definitiva del tema: puzles con bordes rectos, sin organizar y posiblemente con distinta orientación, para reconstrucción de imágenes. \\
+19/10/2026 & 2.00 & Reunión en clase para debatir la factibilidad del proyecto respaldada con artículos y búsqueda de información, y puesta en común con la profesora. \\
+24/10/2026 & 1.50 & Mejora de la hoja de cálculo de seguimiento y realización de un vídeo explicativo para el resto de compañeros sobre su funcionamiento y la actualización de la tabla dinámica de recuento. \\
+24/10/2026 & 2.00 & Definición de las ramas del proyecto según las actividades necesarias: Rama 1 (creación de particiones de imágenes con espacio sobre fondo blanco), Rama 2 (aplicación del solver del artículo) y Rama 3 (extracción de piezas desde imagen real, descartada posteriormente). \\
+24/10/2026 & 0.75 & Diseño de algoritmo para dividir imágenes de forma disjunta en rectángulos de tamaño irregular y puesta en común con el grupo para apoyar a la Rama 1. \\
+04/11/2026 & 1.00 & Investigación sobre cómo abordar la Rama 3. \\
+08/11/2026 & 4.50 & Repaso de organización e inicio de la memoria del Seguimiento 1 (ya con la Rama 3 descartada). \\
+08/11/2026 & 3.00 & Continuación de la redacción de la memoria del Seguimiento 1 y resolución de un error en la bibliografía causado por una URL excesivamente larga. \\
+09/11/2026 & 1.00 & Finalización de la memoria del Seguimiento 1 y adición de anotaciones aclarativas para facilitar la exposición. \\
+09/11/2026 & 3.00 & Profundización matemática en el artículo y reunión con Jiahao para repartir y organizar la Rama 2, junto con explicaciones teóricas. \\
+13/11/2026 & 4.00 & Análisis del repositorio base de referencia. \\
+15/11/2026 & 2.00 & Planificación de pasos internos personales para la fase de desarrollo. \\
+15/11/2026 & 0.75 & Estudio del código implementado por Jiahao para continuar el desarrollo y decisión, mediante \textit{benchmarks}, de no normalizar CIE LAB al ser la compatibilidad invariante ante escalado uniforme. \\
+16/11/2026 & 7.00 & Implementación de \textit{Placer}: primero paso a paso en Jupyter Notebook, después en un módulo unificado de Python y, finalmente, ejecución de pruebas. \\
+16/11/2026 & 1.00 & Redacción de la documentación propia para el Seguimiento 2. \\
+17/11/2026 & 1.00 & Fusión de los dos repositorios (solver y generador de piezas) en un repositorio único mediante fusión de ramas, conservando el historial de \textit{commits} y la posibilidad de reversión (\textit{rollback}). \\
+17/11/2026 & 1.00 & Creación del repositorio de la memoria en LaTeX, instalación del entorno, importación de librerías y configuración de referencias y título a partir de la plantilla. \\
+24/11/2026 & 3.00 & Revisión del trabajo de Jiahao, inicio de la memoria final (resumen y subsecciones del planteamiento teórico) y desarrollo de la demostración para el apéndice. \\
+25/11/2026 & 3.00 & Redacción en la memoria de «Representación del espacio de color y extracción de características», «Espacios de color, normalización y ratios discriminativos» y del apéndice «¿Por qué la compatibilidad es invariante ante un escalado uniforme?» (proposición, demostración y corolario). \\
+25/11/2026 & 1.00 & Planteamiento e investigación teórica sobre la extensión del proyecto a piezas rectangulares heterogéneas. \\
+27/11/2026 & 3.00 & Finalización del planteamiento de la fase preliminar extendida e inicio de pruebas de código. \\
+28/11/2026 & 4.25 & Implementación de la fase preliminar extendida junto con su cuaderno paso a paso. \\
+28/11/2026 & 4.00 & Implementación de \textit{Placer} extendido junto con su cuaderno paso a paso. \\
+29/11/2026 & 2.00 & Implementación de \textit{Segmenter} extendido junto con su cuaderno paso a paso. \\
+29/11/2026 & 1.25 & Implementación de \textit{Shifter} extendido junto con su cuaderno paso a paso. \\
+29/11/2026 & 0.50 & Implementación de \textit{Solver} extendido junto con su cuaderno paso a paso. \\
+29/11/2026 & 0.75 & Refactorización de los generadores y del banco de imágenes generadas. \\
+30/11/2026 & 1.00 & Mejora de los cuadernos de los solvers para hacerlos más explicativos. \\
+30/11/2026 & 6.75 & Redacción definitiva de partes de la memoria final: cierre del resumen inicial, introducción y mayor parte del planteamiento teórico. \\
+01/12/2026 & 4.50 & Redacción definitiva del cierre del planteamiento teórico, manual de usuario y conclusiones, e integración de la parte experimental redactada por Jiahao junto con sus figuras. \\
+02/12/2026 & 1.00 & Refactorización de los generadores para unificar nombres y utilidades, documentación de parámetros relevantes y mejora de calidad de imágenes. \\
+03/12/2026 & 0.25 & Redacción de la documentación propia para el Seguimiento 3. \\
+\midrule
+\textbf{Total} & \textbf{80.25} & \textbf{35 actividades registradas} \\
+\end{longtable}
+}
+
+\clearpage
+\subsection{Registro de tiempos de Jiahao Li}
+
+{\small
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}c r >{\raggedright\arraybackslash}p{9.6cm}@{}}
+\toprule
+\textbf{Fecha} & \textbf{Tiempo (h)} & \textbf{Actividad realizada} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\textit{Continúa de la página anterior}} \\
+\toprule
+\textbf{Fecha} & \textbf{Tiempo (h)} & \textbf{Actividad realizada} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r@{}}{\textit{Continúa en la página siguiente}} \\
+\endfoot
+\bottomrule
+\addlinespace[8pt]
+\caption{Registro detallado de tareas de Jiahao Li.}
+\label{tab:tiempos_jiahao} \\
+\endlastfoot
+03/10/2026 & 4.00 & Búsqueda de técnicas e ideas recientes de procesamiento de imágenes en plataformas como IEEE Xplore, Papers with Code y arXiv, elaborando un listado de posibles proyectos (resolución de puzles, detección y eliminación por categoría, entre otros). \\
+08/10/2026 & 1.50 & Reunión para presentar y seleccionar los posibles proyectos. \\
+12/10/2026 & 2.00 & Reunión en clase para organizar las ideas de los proyectos y mostrarlas a la profesora. Elección definitiva del tema: puzles con bordes rectos, sin organizar y posiblemente con distinta orientación, para reconstrucción de imágenes. \\
+14/10/2026 & 2.00 & Búsqueda de técnicas aplicables a la resolución de puzles y descarte de la técnica de \textit{stitching}. \\
+18/10/2026 & 3.00 & Investigación de posibles combinaciones de técnicas para el proyecto: \textit{Graph Cut}, \textit{Boundary Compatibility}, \textit{Seam Cutting} y \textit{Poisson Stitching}. \\
+19/10/2026 & 2.00 & Reunión en clase para debatir la factibilidad del proyecto respaldada con artículos y búsqueda de información, y puesta en común con la profesora. \\
+22/10/2026 & 3.00 & Planificación del flujo de trabajo en Asana con división inicial en tres flujos (generación de piezas, implementación de Pomeranz y extensión con \textit{Graph Cuts} para piezas en fotos reales) y especificación general de tareas. \\
+26/10/2026 & 2.00 & Ajuste de la planificación en Asana según el tiempo disponible (2~h por defecto) y definición de dependencias entre tareas. \\
+04/11/2026 & 3.00 & Replanificación en Notion a partir de un borrador previo de Asana (al requerir suscripción) e incorporación de descripciones a las tareas. \\
+09/11/2026 & 5.00 & Estudio de las técnicas aplicadas en el artículo de Pomeranz, depuración de tareas poco relevantes ajustando la planificación a las fechas de seguimiento y redacción del documento del Seguimiento 1. \\
+10/11/2026 & 1.00 & Auditoría del código de referencia de GitHub frente al artículo, detectando discrepancias (uso de RGB en vez de LAB, heurísticas que alteran resultados y errores en el código). \\
+11/11/2026 & 0.50 & Acuerdo en la rama de código para emplear el repositorio de GitHub únicamente como guía de conectividad entre fases. \\
+13/11/2026 & 2.00 & Implementación en código de la fase preliminar del artículo para obtener las matrices de compatibilidad entre piezas. \\
+17/11/2026 & 2.50 & Revisión y comprensión del módulo \textit{Placer} e implementación del módulo \textit{Segmenter}, junto con un cuaderno paso a paso para visualizar sus resultados. \\
+18/11/2026 & 4.00 & Implementación del módulo \textit{Shifter} y su cuaderno explicativo integrando el solver completo de Pomeranz, además de la redacción del documento del Seguimiento 2. \\
+20/11/2026 & 2.00 & Inicialización del \textit{benchmark} de sensibilidad al contraste: creación del cuaderno base y del generador de distintos niveles de contraste para una misma imagen. \\
+21/11/2026 & 2.50 & Finalización del cuaderno funcional del \textit{benchmark} de contraste, pruebas iniciales según contraste y tamaño de pieza, y migración del generador de contraste al espacio YCrCb. \\
+22/11/2026 & 2.50 & Análisis y conclusiones del \textit{benchmark} de contraste: mejora puntual en $20\times 20$ o $25\times 25$, pero efecto neutro o negativo en $15\times 15$, $30\times 30$ e imágenes uniformes, descartando su aplicación. \\
+23/11/2026 & 3.00 & Inicialización del \textit{benchmark} sobre métricas de disimilitud (solo disimilitud, disimilitud con cuartil y $\exp(-D)$), constatando la superioridad general de $\exp(-D)$, mejor en escenas estructuradas y peor en uniformes. \\
+24/11/2026 & 3.00 & Evaluación del exponente $q$ ($q=1$ beneficia a imágenes uniformes), prueba de solver con doble $q$ frente a \textit{multistart} y diseño de un modelo híbrido con \textit{multistart} (mejor precisión pero mayor coste temporal). \\
+25/11/2026 & 1.50 & Evaluación de \textit{multistart} con 4 semillas en el modelo híbrido ($q=1$ y $q=1/16$, 2 semillas cada uno) y del modelo híbrido entre $\exp(-D/\text{cuartil})$ y $\exp(-D)$. \\
+25/11/2026 & 3.50 & Inicio del \textit{benchmark} de discontinuidad: evaluación de la nueva métrica modificada, calibración del parámetro $\alpha$ y comparación sobre la base de imágenes de los autores del artículo. \\
+26/11/2026 & 3.50 & Inicialización del apartado de Experimentación en la memoria con la redacción del \textit{benchmark} de contraste y configuración del entorno LaTeX en VS Code. \\
+27/11/2026 & 3.00 & Redacción en la memoria del \textit{benchmark} de disimilitud y ejecución de pruebas complementarias. \\
+28/11/2026 & 2.50 & Redacción en la memoria del \textit{benchmark} de discontinuidad, rehaciendo el cuaderno de pruebas tras detectar una fórmula errónea en la versión inicial. \\
+29/11/2026 & 3.00 & Finalización del apartado de Experimentación en la memoria, revisión general e incorporación de figuras explicativas. \\
+02/12/2026 & 0.75 & Redacción del apartado de Uso de IA de la memoria. \\
+\midrule
+\textbf{Total} & \textbf{68.25} & \textbf{27 actividades registradas} \\
+\end{longtable}
+}
+
+\subsection{Registro de tiempos de Fernanda Canales Martínez}
+
+{\small
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}c r >{\raggedright\arraybackslash}p{9.6cm}@{}}
+\toprule
+\textbf{Fecha} & \textbf{Tiempo (h)} & \textbf{Actividad realizada} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\textit{Continúa de la página anterior}} \\
+\toprule
+\textbf{Fecha} & \textbf{Tiempo (h)} & \textbf{Actividad realizada} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r@{}}{\textit{Continúa en la página siguiente}} \\
+\endfoot
+\bottomrule
+\addlinespace[8pt]
+\caption{Registro detallado de tareas de Fernanda Canales Martínez.}
+\label{tab:tiempos_fernanda} \\
+\endlastfoot
+06/10/2026 & 2.00 & Búsqueda de ideas y propuestas de temas para el proyecto. \\
+12/10/2026 & 2.00 & Reunión en clase para organizar las ideas de los proyectos y mostrarlas a la profesora. Elección definitiva del tema: puzles con bordes rectos, sin organizar y posiblemente con distinta orientación, para reconstrucción de imágenes. \\
+18/10/2026 & 2.00 & Búsqueda y revisión de artículos científicos (\textit{papers}) en el portal y bases de datos de la universidad para establecer la base teórica y los antecedentes del proyecto. \\
+19/10/2026 & 2.00 & Reunión en clase para debatir la factibilidad del proyecto respaldada con artículos y búsqueda de información, y puesta en común con la profesora. \\
+04/11/2026 & 1.50 & Lista de subtareas asignadas para el Seguimiento 1. \\
+08/11/2026 & 1.50 & Organización, actualización de tareas y planificación de hitos en Notion para el seguimiento del proyecto PID. \\
+08/11/2026 & 5.00 & Configuración inicial del repositorio en GitHub, estructuración de carpetas locales y desarrollo y validación del script en Python (\texttt{generador.py}) para el corte automático de imágenes en piezas cuadradas con OpenCV. \\
+09/11/2026 & 1.50 & Revisión de la hoja de seguimiento para la primera entrega y corrección de últimos detalles. \\
+12/11/2026 & 2.00 & Modificación del código para realizar, de forma análoga al corte cuadrado, el recorte de la imagen en piezas rectangulares del mismo tamaño. \\
+12/11/2026 & 3.50 & Elaboración de diagramas para diseñar la lógica del recorte de la imagen en rectángulos de distintos tamaños. \\
+13/11/2026 & 4.00 & Programación de una primera versión de un algoritmo recursivo de partición, descartada posteriormente porque sus parámetros limitaban la fragmentación y generaban muy pocas piezas. \\
+14/11/2026 & 5.50 & Implementación de un segundo algoritmo recursivo optimizado con proporciones dinámicas, rangos de corte y control de tamaños, con funcionamiento correcto. \\
+15/11/2026 & 1.50 & Búsqueda y selección de imágenes de diferentes tamaños y formas para conformar el banco de pruebas. \\
+15/11/2026 & 2.00 & Ajuste de parámetros del código para garantizar un funcionamiento correcto y fluido con imágenes de cualquier tamaño. \\
+23/11/2026 & 1.50 & Elaboración de un diagrama para diseñar la lógica de rotación de piezas ($90^\circ$, $180^\circ$ o $270^\circ$) registrando el ángulo aplicado a cada una. \\
+23/11/2026 & 3.50 & Programación del algoritmo de rotación con probabilidad controlada ($0^\circ$, $90^\circ$, $180^\circ$ o $270^\circ$), guardando cada giro y sus dimensiones finales en \texttt{rotaciones.json}. \\
+25/11/2026 & 3.50 & Redacción en la memoria de la generación de puzles de piezas cuadradas, giradas y rectangulares, incluyendo ejemplos y figuras. \\
+26/11/2026 & 2.00 & Redacción en la memoria de la generación de puzles con piezas de distintos tamaños y del funcionamiento de los scripts de experimentos, con ejemplos y figuras. \\
+01/12/2026 & 4.00 & Revisión de los cuadernos de los solvers (\texttt{uso\_solver} y \texttt{uso\_solver\_ext}) y mejoras en \texttt{generador\_piezas\_puzle}. \\
+01/12/2026 & 2.50 & Revisión integral de la memoria final y redacción de secciones faltantes. \\
+03/12/2026 & 2.00 & Realización del primer borrador de la presentación final para explicar el proyecto. \\
+\midrule
+\textbf{Total} & \textbf{55.00} & \textbf{21 actividades registradas} \\
+\end{longtable}
+}
+
+\subsection*{Trabajo posterior al tercer seguimiento}
+
+Los registros anteriores recogen las actividades contabilizadas en la hoja de seguimiento hasta el tercer seguimiento (\textit{Seguimiento 3}, 03/12/2026). Con posterioridad a esa fecha, el equipo ha continuado trabajando de forma conjunta en la preparación de la defensa final del proyecto: elaboración y maquetación de las diapositivas de la presentación, búsqueda de recursos visuales y enfoques expositivos para hacer los conceptos algorítmicos más didácticos y fáciles de entender, así como ensayos para practicar y ajustar la exposición oral.
 
 \nocite{*}
 \printbibliography[title={Referencias}]
