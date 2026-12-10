@@ -19,6 +19,7 @@
 \usepackage{xcolor}
 \usepackage{listings}
 \renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
 \lstset{
   basicstyle=\ttfamily\footnotesize,
   breaklines=true,
@@ -36,6 +37,9 @@
 \usepackage{booktabs} % 
 \usepackage{array}
 \usepackage{longtable}
+\makeatletter
+\patchcmd{\l@section}{1.5em}{2.2em}{}{}
+\makeatother
 
 
 
@@ -55,7 +59,51 @@
 \author{José Manuel García Vergara, Jiahao Li, Fernanda Canales Martínez}
 
 \begin{document}
-\maketitle
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+\includegraphics[width=6.2cm]{img/logo_us.png}\par
+\vspace{0.8cm}
+
+{\large\bfseries UNIVERSIDAD DE SEVILLA\par}
+\vspace{0.25cm}
+{\normalsize\bfseries ESCUELA TÉCNICA SUPERIOR DE INGENIERÍA INFORMÁTICA\par}
+\vspace{0.9cm}
+
+Grado en Ingeniería Informática -- Tecnologías Informáticas\par
+\vspace{0.2cm}
+Procesamiento de Imágenes Digitales\par
+\vspace{0.2cm}
+Curso 2026/2027\par
+\vspace{1.3cm}
+
+{\LARGE\bfseries Un resolvedor codicioso totalmente automatizado para rompecabezas de piezas cuadradas y rectangulares de tamaño variable\par}
+\vspace{0.35cm}
+{\large Memoria del Trabajo Dirigido\par}
+\vspace{1.3cm}
+
+Realizado por:\par
+\vspace{0.2cm}
+José Manuel García Vergara\par
+\vspace{0.2cm}
+Jiahao Li\par
+\vspace{0.2cm}
+Fernanda Canales Martínez\par
+\vspace{0.9cm}
+
+Profesora:\par
+\vspace{0.2cm}
+María José Jiménez Rodríguez\par
+
+\vfill
+\hfill Sevilla, diciembre de 2026
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\pagenumbering{roman}
 
 \begin{abstract}
 \noindent Este trabajo presenta el estudio, diseño, implementación propia y experimentación de un sistema totalmente automatizado para la 
@@ -79,6 +127,20 @@ reconstrucciones exactas del $100\%$ en los casos de prueba evaluados mediante a
 %(hasta cinco palabras que clasifiquen el trabajo) 
 PID, puzzle, solver, algoritmia, procesamiento de imágenes.
 \end{abstract}
+
+\clearpage
+\tableofcontents
+
+\clearpage
+\listoffigures
+
+\clearpage
+\listoftables
+\vspace{1.5em}
+\lstlistoflistings
+
+\clearpage
+\pagenumbering{arabic}
 
 
 % =======================================================
@@ -170,8 +232,8 @@ y los canales \textit{A} y \textit{B} representan las dimensiones cromáticas op
 desacopla la información de brillo de las variaciones cromáticas, permitiendo que la métrica de compatibilidad opere en una representación perceptual linealizada.
 
 A diferencia de la mención del artículo de referencia \cite{articulopomeranz} sobre el uso de un espacio \textit{CIE LAB normalizado}, en este proyecto 
-se trabaja directamente sobre la reperesentación nativa de 8 bits en coma flotante (unit8 convertida en float64, con $L,A,B \in [0,255]$) ya que 
-reescalar linealmente los canales no altera la compatibildiad final (véase la Sección \ref{expEspaciosColor} y el Apéndice \ref{invarianteCompatibilidad}).
+se trabaja directamente sobre la representación nativa de 8 bits en coma flotante (uint8 convertida en float64, con $L,A,B \in [0,255]$) ya que 
+reescalar linealmente los canales no altera la compatibilidad final (véase la Sección \ref{expEspaciosColor} y el Apéndice \ref{invarianteCompatibilidad}).
 
 \subsubsection{Métrica de disimilitud de bordes predictiva}
 
@@ -201,7 +263,7 @@ Evaluando el error de predicción de forma simétrica en ambos sentidos ($x_i \t
 con $p = 3/10$ y $q/p = 5/24$. Por simetría de la suma, se satisface $D_{p,q}(x_i, x_j, R) = D_{p,q}(x_j, x_i, R_{\text{op}})$.
 
 
-\subsubsection{Conversión a compatibilidad mediante normalizadión adaptativa por cuartil}
+\subsubsection{Conversión a compatibilidad mediante normalización adaptativa por cuartil}
 
 Las disimilitudes brutas $D_{p,q}$ dependen fuertemente de la textura local: una pieza perteneciente a un cielo liso exhibe 
 diferencias absolutas muy pequeñas frente a cualquier otra pieza lisa, mientras que una pieza muy texturizada acumula errores absolutos 
@@ -232,18 +294,16 @@ Esta condición define un tensor binario simétrico $\text{BB}(R, i, j) \in \{0,
 El módulo \textit{Placer} recibe una pieza semilla inicial (o un tablero parcial ya fijado) y coloca las piezas restantes una a una garantizando 
 que cada pieza aparece exactamente una vez. Mientras que Pomeranz et al.\ \cite{articulopomeranz} restringen el crecimiento a las dimensiones conocidas 
 del puzle, en nuestra implementación se prescinde de dimensiones prefijadas representando el tablero sobre coordenadas relativas $(x, y) \in \mathbb{Z}^2$ 
-con la semilla en $(0, 0)$, creciendo libremente hacia los cuatro semiplanos 
+con la semilla en $(0, 0)$, creciendo libremente hacia los cuatro semiplanos.
 %(lo que prepara la transición al caso rectangular heterogéneo y explica posibles 
 %deformaciones de envolvente como $25 \times 26$ en imágenes conflictivas)
-.
 
 En cada paso del bucle voraz:
 \begin{enumerate}
     \item Se identifican todos los huecos vacíos adyacentes ortogonalmente a alguna pieza colocada y se filtran los \textbf{huecos prioritarios}, 
     es decir, aquellos que poseen el máximo número de vecinos ya ocupados. Comenzar por huecos rodeados de $2$ o $3$ vecinos aporta mayor contexto 
     geométrico y mantiene el contorno compacto.
-    \item Para cada hueco prioritario $h$ y cada pieza libre $c$, se contabiliza el número de enlaces \textit{Best Buddies} con los vecinos 
-    ocupados de $h$ ($\text{num\_bb}$) y su compatibilidad promedio ($\text{comp\_media}$).
+    \item Para cada hueco prioritario $h$ y cada pieza libre $c$, se contabilizan los enlaces \textit{Best Buddies} ($\text{num\_bb}$) con los vecinos ocupados de $h$ y su compatibilidad promedio ($\text{comp\_media}$).
     \item Mientras el artículo original desempata directamente por compatibilidad media cuando hay varios candidatos \textit{Best Buddies}, 
     nuestra implementación refina el criterio priorizando primero el mayor número simultáneo de enlaces \textit{Best Buddies} mediante la tupla lexicográfica:
     \begin{equation}
@@ -338,10 +398,10 @@ la suma de diferencias predictivas elevadas a $p$ se divide entre la longitud co
     \label{eq:disimilitud_segmento}
 \end{split}
 \end{equation}
-con $p = 3/10$ y $q/p = 5/24$. Nótese que, cuando todas las piezas son cuadrados de lado constante ($L_i = L_j = L = K$ y $\text{off}_i = \text{off}_j = 0$), 
-la expresión~\eqref{eq:disimilitud_segmento} se reduce exactamente a $D_{\text{seg}}(x_i, x_j, R, 0, 0, K) = K^{-q/p} D_{p,q}(x_i, x_j, R)$; dado que el 
+con $p = 3/10$ y $q/p = 5/24$. {\emergencystretch=1.5em Nótese que, cuando todas las piezas son cuadrados de lado constante ($L_i = L_j = L = K$ y $\text{off}_i = \text{off}_j = 0$), 
+la expresión~\eqref{eq:disimilitud_segmento} se reduce exactamente a $D_{\text{seg}}(x_i, x_j, R, 0, 0, K) =\allowbreak K^{-q/p} D_{p,q}(x_i, x_j, R)$; dado que el 
 factor $K^{-q/p}$ es idéntico en toda la matriz de disimilitud, se cancela al normalizar por el primer cuartil $Q_{0.25}(i, R)$ (Apéndice~\ref{invarianteCompatibilidad}), 
-preservando la equivalencia matemática con el modelo original.
+preservando la equivalencia matemática con el modelo original.\par}
 
 Durante la fase preliminar, al evaluar una pareja de piezas $(x_i, x_j)$ en un par de direcciones opuestas $(R, R_{\text{op}})$ cuyas 
 longitudes $L_i$ y $L_j$ difieren (asumiendo sin pérdida de generalidad $L_i \le L_j$), el borde corto completo $(x_i, R)$ ($\text{off}_i = 0$, 
@@ -415,10 +475,10 @@ de la semilla. Sobre esta representación continua en píxeles:
         \text{Puntuación}_{\text{ext}} = \Bigl(\mathbb{I}[\text{num\_bb} > 0],\; \text{num\_bb},\; |\text{lados\_contacto}|,\; \overline{C}_{\text{ponderada}},\; \text{encajes}\Bigr),
         \label{eq:tupla_placer_ext}
     \end{equation}
-    donde $|\text{lados\_contacto}| \in \{1, 2, 3, 4\}$ cuenta las caras distintas apoyadas en vecinos, 
-    $\overline{C}_{\text{ponderada}} = \frac{\sum C_{\text{seg}} \cdot L_{\text{c}}}{\sum L_{\text{c}}}$ pondera la 
+    {\emergencystretch=1.5em donde $|\text{lados\_contacto}| \in \{1, 2, 3, 4\}$ cuenta las caras distintas apoyadas en vecinos, 
+    $\overline{C}_{\text{ponderada}} =\allowbreak \frac{\sum C_{\text{seg}} \cdot L_{\text{c}}}{\sum L_{\text{c}}}$ pondera la 
     compatibilidad~\eqref{eq:compatibilidad_simetrica_seg} de cada contacto por su longitud compartida $L_{\text{c}}$ en píxeles, y 
-    $\text{encajes}$ (\texttt{encajes\_exactos}) desempata a favor de coincidencias exactas de esquina y borde completo.
+    $\text{encajes}$ (\texttt{encajes\_exactos}) desempata a favor de coincidencias exactas de esquina y borde completo.\par}
 \end{itemize}
 
 \subsubsection{\textit{Segmenter} y \textit{Shifter} extendidos}
@@ -536,7 +596,7 @@ Para construir bancos de prueba controlados con verdad de referencia (\textit{gr
 }
 
 
-\subsection{Implementación del resolvedor original (\texttt{modules}) y utilidades (\texttt{utils})}
+\subsection{Implementación del resolvedor original (\texttt{modules})}
 
 El paquete \texttt{modules} traduce directamente la teoría de la Sección~\ref{sec:teoria_original} en cinco archivos desacoplados:
 \begin{itemize}
@@ -545,7 +605,7 @@ El paquete \texttt{modules} traduce directamente la teoría de la Sección~\ref{
     \texttt{matriz\_bb} de forma $(4, N, N)$ e incluye utilidades de visualización 3$\times$3 de \textit{Best Buddies}.
     \item \texttt{placer.py}: implementa la clase \texttt{BoardState} sobre diccionario \texttt{(x, y)$\mapsto$  pid}\footnote{pieza id, es decir, identificador de la pieza.} 
     en $\mathbb{Z}^2$ con límites dinámicos \texttt{min\_x y max\_y}, detección de huecos prioritarios, el bucle codicioso \texttt{placer()} (admitiendo tanto 
-    una pieza semilla como un tablero parcial ancla) y las funciones \\ \texttt{reconstruir\_imagen\_tablero} y \texttt{dibujar\_tablero}, pasando de coordenadas a gráficos.
+    una pieza semilla como un tablero parcial ancla) y las utilidades gráficas \texttt{dibujar\_tablero} y \texttt{reconstruir\_imagen\_tablero}.
     \item \texttt{segmenter.py}: implementa \texttt{obtener\_segmentos\_bb} mediante \texttt{collections.deque} (BFS), ordena las componentes conexas de 
     mayor a menor tamaño devolviendo $S_{\max}$ en \texttt{segmenter()}, y ofrece \texttt{dibujar\_segmentacion} atenuando al $35\%$ de brillo las piezas descartadas.
     \item \texttt{shifter.py}: implementa \texttt{shifter()}, que normaliza $S_{\max}$ al origen $(0, 0)$ devolviendo un nuevo \texttt{BoardState}, 
@@ -566,7 +626,7 @@ Asimismo, los cuatro cuadernos
 El paquete \texttt{modules\_ext} mantiene la misma separación en cinco módulos para facilitar la comparación directa con \texttt{modules}, introduciendo 
 únicamente las adaptaciones necesarias de la Sección~\ref{sec:teoria_extendido}:
 \begin{itemize}
-    \item \texttt{preliminar\_ext.py}: ordena los archivos mediante ordenación natural (\texttt{\_clave\_orden\_natural}) para evitar desajustes de índices 
+    \item \texttt{preliminar\_ext.py}: ordena los archivos de forma natural mediante \texttt{\_clave\_orden\_natural} para evitar desajustes de índices 
     entre nombres como \texttt{pieza\_2.png} y \texttt{pieza\_10.png}; conserva exactamente la forma original $(H_i, W_i, 3)$ de cada pieza; preextrae los 
     bordes y predicciones en una estructura indexada; acelera la búsqueda de \textit{offset} óptimo en bordes de distinta longitud vectorizando las ventanas 
     con \texttt{sliding\_window\_view} de NumPy en \texttt{float32}; devuelve diccionarios estructurados \texttt{compat} y \texttt{bb} (con \texttt{enlaces} 
@@ -643,7 +703,7 @@ Se ejecutaron pruebas sistemáticas de los distintos modos de corte sobre la ima
 \end{figure}
 
 \clearpage
-\begin{lstlisting}[caption={Fragmento real de \texttt{rotaciones.json} generado sobre \texttt{leon.png} (\texttt{seed=42}, \texttt{prob\_girar=0.40}).},label={lst:rotaciones_json}]
+\begin{lstlisting}[caption={[Fragmento real de \texttt{rotaciones.json} generado sobre \texttt{leon.png}.]Fragmento real de \texttt{rotaciones.json} generado sobre \texttt{leon.png} (\texttt{seed=42}, \texttt{prob\_girar=0.40}).},label={lst:rotaciones_json}]
 [
   {
     "pieza": "pieza_0.png", "angulo_grados": 0,
@@ -675,8 +735,6 @@ Se ejecutaron pruebas sistemáticas de los distintos modos de corte sobre la ima
 
 Como conclusión de estas pruebas, las cuadrículas fijas resultan sencillas y ordenadas, pero limitan el problema a tamaños homogéneos; la partición guillotina recursiva aporta variedad dimensional controlable; el generador no-guillotina introduce configuraciones en molinillo más exigentes para el motor geométrico; y la rotación con registro en \texttt{rotaciones.json} incrementa la complejidad del banco de piezas sin perder la trazabilidad del \textit{ground truth}.
 
-\clearpage
-
 \subsection{Espacios de color, normalización y ratios discriminativos}
 \label{expEspaciosColor}
 En primer lugar, evaluamos empíricamente sobre el puzzle de Lisboa de 150 piezas la capacidad del sistema bajo cuatro modalidades de preprocesamiento en el espacio LAB:
@@ -695,13 +753,14 @@ Para medir la capacidad de discriminación, definimos el \textit{Ratio Discrimin
 \end{equation*}
 
 
-\textbf{Análisis de resultados:} Como se observa en el Cuadro \ref{tab:comparativa_lab}, el Método 1 y el Método 2 ofrecen resultados exactamente equivalentes (discrepancia numérica máxima de $6'17 \times 10^{-7}$, 
+\textbf{Análisis de resultados:} Como se observa en el Cuadro \ref{tab:comparativa_lab}, el Método 1 y el Método 2 ofrecen resultados exactamente equivalentes (discrepancia numérica máxima de $6.17 \times 10^{-7}$, 
 producto del redondeo de coma flotante). A raíz de este dato, surgió la hipótesis de invarianza de escala que se demuestra matemáticamente en el apéndice \ref{invarianteCompatibilidad}. Además, la representación nativa de OpenCV proporciona una 
-relación señal-ruido superior ($R_{\text{disc}} = 1'2219$), superando a las variantes estandarizadas.
+relación señal-ruido superior ($R_{\text{disc}} = 1.2219$), superando a las variantes estandarizadas.
 
 \begin{table}[htbp]
 \centering
-\begin{tabular}{lcccc}
+\small
+\begin{tabular}{@{}lcccc@{}}
 \toprule
 \textbf{Método de representación} & \textbf{Top-1 (\%)} & \textbf{Aciertos} & \textbf{Precisión BB (\%)} & \textbf{Ratio $R_{\text{disc}}$} \\
 \midrule
@@ -714,8 +773,6 @@ Método 4 (Normalizado por canal) & 99.27\% & 546/550 & 99.27\% (544/548) & 1.20
 \caption{Comparativa de representaciones en el espacio LAB (Lisboa $10 \times 15$, 150 piezas cuadradas, 550 bordes dirigidos).}
 \label{tab:comparativa_lab}
 \end{table}
-
-\clearpage
 
 \subsection{Protocolo de evaluación y métricas}
 
@@ -746,7 +803,7 @@ Al tratarse de un proceso de crecimiento voraz, el ensamblaje inicial puede vers
 
 En la Fase 1 se ha procesado un conjunto de 4 imágenes representativas de distintos niveles de contraste y complejidad visual, evaluando 4 ubicaciones de semilla inicial, 3 niveles de contraste y 8 tamaños de rejilla (desde $3\times 3$ hasta $30\times 30$). El resultado de esta fase se resume en la Figura~\ref{fig:contraste_fase1}:
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \begin{tabular}{>{\centering\arraybackslash}m{0.22\textwidth} m{0.71\textwidth}}
     \textbf{Imagen original} & \centering\arraybackslash \textbf{Sensibilidad al contraste y a la semilla} \\[4pt]
@@ -906,7 +963,7 @@ Dado que los autores originales fijan $q = 1/16$ (exponente exterior $\gamma = q
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{img/disimilitud/variacion_q_compatibilidad.png}
-    \caption{Variación teórica de la escala de disimilitud relativa y de la compatibilidad $\exp(-(D/Q_{0.25})^{q/p})$ en función del exponente exterior $q$ respecto a la frontera del primer cuartil ($r = 1$).}
+    \caption[Variación teórica de la disimilitud relativa y la compatibilidad según $q$.]{Variación teórica de la escala de disimilitud relativa y de la compatibilidad $\exp(-(D/Q_{0.25})^{q/p})$ en función del exponente exterior $q$ respecto a la frontera del primer cuartil ($r = 1$).}
     \label{fig:variacion_q_compatibilidad}
 \end{figure}
 
@@ -1258,8 +1315,6 @@ Desde un punto de vista práctico, la elección de la configuración óptima dep
     \item \textbf{Escenarios orientados a máxima precisión:} Combinar la arquitectura híbrida competitiva (alternando $\exp(-D/Q_{0.25})$ y $\exp(-D)$) con un esquema \textit{multi-start} permite explotar las fortalezas complementarias de ambas escalas y estabilizar la reconstrucción en las imágenes más conflictivas, asumiendo un incremento acotado en el coste temporal.
 \end{itemize}
 
-\clearpage
-
 % =======================================================
 \section{Manual de usuario}
 \label{sec:manual}
@@ -1512,7 +1567,7 @@ Respecto a las desviaciones frente a la planificación inicial, destacan dos dec
 
 Como líneas claras de trabajo futuro se proponen:
 \begin{enumerate}
-    \item Ampliar \texttt{modules\_ext} para evaluar cada pieza en sus cuatro orientaciones posibles ($0^\circ, 90^\circ, 180^\circ,\\ 270^\circ$) 
+    \item Ampliar \texttt{modules\_ext} para evaluar cada pieza en sus cuatro orientaciones posibles ($0^\circ$, $90^\circ$, $180^\circ$ y $270^\circ$) 
     utilizando \texttt{rotaciones.json} como referencia en la evaluación.
     \item Acelerar computacionalmente el cálculo preliminar de ventanas deslizantes y la búsqueda de anclajes en \texttt{modules\_ext} (por ejemplo, 
     mediante indexación espacial o compilación con Numba/Cython) para escalar a puzles heterogéneos de varios cientos de piezas.
@@ -1587,7 +1642,7 @@ Siguiendo la rúbrica oficial de la asignatura (\textit{Excelente} $= 1.00$, \te
 \midrule
 \textbf{Exposición} & Comprensión y dominio & $\times 3$ & Excelente & 3.00 / 3.00 \\
  & Exposición didáctica & $\times 1$ & Excelente & 1.00 / 1.00 \\
- & Integración del equipo & $\times 1$ & --- & --- / 1.00 \\
+ & Integración del equipo & $\times 1$ & Excelente & 1.00 / 1.00 \\
 \midrule
 \textbf{Implementación} & Objetivos & $\times 2$ & Excelente & 2.00 / 2.00 \\
  & Aspectos didácticos & $\times 1$ & Excelente & 1.00 / 1.00 \\
@@ -1597,8 +1652,8 @@ Siguiendo la rúbrica oficial de la asignatura (\textit{Excelente} $= 1.00$, \te
  & Divulgación de los contenidos & $\times 1$ & Excelente & 1.00 / 1.00 \\
  & Bibliografía. Recursos científicos & $\times 1$ & Bien & 0.65 / 1.00 \\
 \midrule
-\multicolumn{4}{@{}l}{\textbf{Puntuación bruta total} (sin Integración del equipo)} & \textbf{10.65 / 11.00} \\
-\multicolumn{4}{@{}l}{\textbf{Puntuación ponderada (sobre 7 puntos)}} & \textbf{pendiente} \\
+\multicolumn{4}{@{}l}{\textbf{Puntuación bruta total}} & \textbf{11.65 / 12.00} \\
+\multicolumn{4}{@{}l}{\textbf{Puntuación ponderada (sobre 7 puntos)}} & \textbf{6.80 / 7.00} \\
 \bottomrule
 \end{tabular}
 \caption{Autoevaluación de Jiahao Li según la rúbrica oficial de la asignatura.}
@@ -1614,6 +1669,47 @@ Siguiendo la rúbrica oficial de la asignatura (\textit{Excelente} $= 1.00$, \te
 \end{itemize}
 
 
+% ========================================================
+\subsection{Autoevaluación de Fernanda Canales Martínez}
+% ========================================================
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{4.8cm} c c r@{}}
+\toprule
+\textbf{Bloque} & \textbf{Criterio} & \textbf{Peso} & \textbf{Valoración} & \textbf{Puntuación} \\
+\midrule
+\textbf{Exposición} & Comprensión y dominio & $\times 3$ & Bien & 1.95 / 3.00 \\
+ & Exposición didáctica & $\times 1$ & Excelente & 1.00 / 1.00 \\
+ & Integración del equipo & $\times 1$ & Excelente & 1.00 / 1.00 \\
+\midrule
+\textbf{Implementación} & Objetivos & $\times 2$ & Excelente & 2.00 / 2.00 \\
+ & Aspectos didácticos & $\times 1$ & Excelente & 1.00 / 1.00 \\
+ & Experimentación y conclusiones & $\times 1$ & Excelente & 1.00 / 1.00 \\
+\midrule
+\textbf{Documentación} & Contenidos & $\times 1$ & Excelente & 1.00 / 1.00 \\
+ & Divulgación de los contenidos & $\times 1$ & Excelente & 1.00 / 1.00 \\
+ & Bibliografía. Recursos científicos & $\times 1$ & Excelente & 1.00 / 1.00 \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Puntuación bruta total}} & \textbf{10.95 / 12.00} \\
+\multicolumn{4}{@{}l}{\textbf{Puntuación ponderada (sobre 7 puntos)}} & \textbf{6.39 / 7.00} \\
+\bottomrule
+\end{tabular}
+\caption{Autoevaluación de Fernanda Canales Martínez según la rúbrica oficial de la asignatura.}
+\label{tab:autoeval_fernanda}
+\end{table}
+
+\paragraph{Justificación:}
+\begin{itemize}
+    \item \textbf{Exposición:} En \textit{Comprensión y dominio} la valoración es \textit{Bien}: aunque manejo con soltura el planteamiento general del problema, el flujo completo del algoritmo y todas las partes que trabajé y expuse, en los detalles matemáticos y teóricos más profundos del modelo de Pomeranz y su extensión considero que tengo un dominio sólido pero no exhaustivo. En \textit{Exposición didáctica} e \textit{Integración del equipo} la valoración es \textit{Excelente} por la elaboración del primer borrador de la presentación final, la mejora de sus diapositivas, la participación continua en las reuniones y la organización de tareas e hitos en Notion.
+    
+    \item \textbf{Implementación:} Valoración \textit{Excelente} por el diseño e implementación íntegra del paquete \texttt{generador\_piezas\_puzle} (configuración inicial del repositorio en GitHub, cortes uniformes cuadrados y rectangulares, algoritmo recursivo optimizado para rectángulos de tamaños distintos y rotación discreta controlada con registro en \texttt{rotaciones.json}), la selección del banco de imágenes de prueba y la revisión de los cuadernos de los \textit{solvers} (\texttt{uso\_solver} y \texttt{uso\_solver\_ext}), superando el mínimo exigido con $55.00$~h registradas hasta el Seguimiento~3.
+    
+    \item \textbf{Documentación:} Valoración \textit{Excelente} por la búsqueda inicial de antecedentes en artículos científicos de las bases de datos universitarias, la redacción clara y visual —con diagramas, ejemplos y figuras— de los apartados de generación de piezas y pruebas experimentales en la memoria, y la revisión integral del documento final.
+\end{itemize}
+
+
 % =======================================================
 \section{Tabla de tiempos}
 \label{sec:tiempos}
@@ -1625,6 +1721,7 @@ del proyecto (\textit{Seguimiento 3}, realizado el 03/12/2026). Todos los miembr
 sumando \textbf{203.50~h} en total). En las tablas siguientes se detalla de forma individual y cronológica el desglose de tareas realizadas por cada integrante hasta dicho hito; el trabajo posterior dedicado 
 a la presentación final se comenta al cierre de esta sección.
 
+\clearpage
 \subsection{Registro de tiempos de José Manuel García Vergara}
 
 {\small
@@ -1687,7 +1784,6 @@ a la presentación final se comenta al cierre de esta sección.
 \end{longtable}
 }
 
-\clearpage
 \subsection{Registro de tiempos de Jiahao Li}
 
 {\small
@@ -1795,7 +1891,7 @@ a la presentación final se comenta al cierre de esta sección.
 Los registros anteriores recogen las actividades contabilizadas en la hoja de seguimiento hasta el tercer seguimiento (\textit{Seguimiento 3}, 03/12/2026). Con posterioridad a esa fecha, el equipo ha continuado trabajando de forma conjunta en la preparación de la defensa final del proyecto: elaboración y maquetación de las diapositivas de la presentación, búsqueda de recursos visuales y enfoques expositivos para hacer los conceptos algorítmicos más didácticos y fáciles de entender, así como ensayos para practicar y ajustar la exposición oral.
 
 \nocite{*}
-\printbibliography[title={Referencias}]
+\printbibliography[heading=bibintoc, title={Referencias}]
 
 
 \section{Apéndice}
@@ -1842,10 +1938,16 @@ El mismo desarrollo aplica de manera idéntica al término simétrico inverso de
 % \textbf{Paso 3: Factorización de la disimilitud}
 
 Sustituyendo ambos términos escalados en la ecuación de disimilitud:
-$$D'(x_i, x_j, R) = \left[ \sum_{k=1}^{K} \sum_{c=1}^{3} \left( \alpha^p |\text{Pred}(x_i, R)_{k,c} - B_1(x_j, R_{op})_{k,c}|^p + \alpha^p |\text{Pred}(x_j, R_{op})_{k,c} - B_1(x_i, R)_{k,c}|^p \right) \right]^{\frac{1}{p}}$$
+\begin{align*}
+D'(x_i, x_j, R) = \Biggl[ \sum_{k=1}^{K} \sum_{c=1}^{3} \Bigl( &\alpha^p |\text{Pred}(x_i, R)_{k,c} - B_1(x_j, R_{op})_{k,c}|^p \\
+&+ \alpha^p |\text{Pred}(x_j, R_{op})_{k,c} - B_1(x_i, R)_{k,c}|^p \Bigr) \Biggr]^{\frac{1}{p}}
+\end{align*}
 
 Extrayendo $\alpha^p$ como factor común del doble sumatorio:
-$$D'(x_i, x_j, R) = \left[ \alpha^p \sum_{k=1}^{K} \sum_{c=1}^{3} \left( |\text{Pred}(x_i, R)_{k,c} - B_1(x_j, R_{op})_{k,c}|^p + |\text{Pred}(x_j, R_{op})_{k,c} - B_1(x_i, R)_{k,c}|^p \right) \right]^{\frac{1}{p}}$$
+\begin{align*}
+D'(x_i, x_j, R) = \Biggl[ \alpha^p \sum_{k=1}^{K} \sum_{c=1}^{3} \Bigl( &|\text{Pred}(x_i, R)_{k,c} - B_1(x_j, R_{op})_{k,c}|^p \\
+&+ |\text{Pred}(x_j, R_{op})_{k,c} - B_1(x_i, R)_{k,c}|^p \Bigr) \Biggr]^{\frac{1}{p}}
+\end{align*}
 
 Aplicando la propiedad de las potencias $(u \cdot v)^\gamma = u^\gamma \cdot v^\gamma$ con $\gamma = 1/p$:
 $$D'(x_i, x_j, R) = (\alpha^p)^{\frac{1}{p}} \cdot \left[ \sum_{k=1}^{K} \sum_{c=1}^{3} (...) \right]^{\frac{1}{p}} = \alpha \cdot D(x_i, x_j, R)$$
